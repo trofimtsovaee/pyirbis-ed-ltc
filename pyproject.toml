@@ -45,21 +45,3 @@ markers = [
 ]
 addopts = "-m 'not online'"
 
-[tool.ruff]
-line-length = 88
-target-version = "py39"
-
-[tool.ruff.lint]
-select = ["E", "F", "W", "I"]
-ignore = [
-    "E203",
-    "F841",
-    "UP035",
-    "FA100",
-    "F601",  # Повторяющиеся ключи в словаре (в core.py)
-    "E501"   # Слишком длинные строки
-]
-
-[tool.ruff.lint.per-file-ignores]
-"tests/tktest.py" = ["F403", "F405", "F401"]
-"tests/wxtest.py" = ["F403", "F405", "F401"]
