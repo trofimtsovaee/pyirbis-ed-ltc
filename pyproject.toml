@@ -37,3 +37,10 @@ where = ["src"]
 
 [tool.setuptools.dynamic]
 version = {attr = "pyirbis.__version__"}
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "online: требует запущенный сервер ИРБИС64",
+]
+addopts = "-m 'not online'"

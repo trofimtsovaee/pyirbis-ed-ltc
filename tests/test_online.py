@@ -6,10 +6,13 @@ Tests that requires the IRBIS server connection.
 
 import unittest
 import time
+import pytest
 
 from pyirbis.core import IrbisConnection, SubField, MarcRecord, FileSpecification, BRIEF
 from pyirbis.ext import TableDefinition, UserInfo
 
+
+pytestmark = pytest.mark.online
 
 class TestConnect(unittest.TestCase):
 
