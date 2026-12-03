@@ -1,7 +1,8 @@
-from pathlib import Path
-import pytest
 import os
 import tempfile
+from pathlib import Path
+
+import pytest
 
 # Кроссплатформенная замена переменной TMP для тестов
 os.environ['TMP'] = tempfile.gettempdir()
