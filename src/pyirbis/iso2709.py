@@ -1,14 +1,11 @@
-# coding: utf-8
-
 """
 Reading and writing ISO 2709 records.
 """
 
-from typing import Iterable, Optional, List
-from typing import BinaryIO
+from collections.abc import Iterable
+from typing import BinaryIO, List, Optional
 
-from .core import ANSI, SubField, RecordField, MarcRecord, \
-    IrbisError, safe_str
+from .core import ANSI, IrbisError, MarcRecord, RecordField, SubField, safe_str
 
 # Length of the record marker
 MARKER_LENGTH = 24
@@ -51,13 +48,15 @@ def encode_int(buffer: bytearray, position: int, length: int, value: int) -> Non
     length -= 1
     position += length
     while length >= 0:
-        buffer[position] = value % 10 + ord('0')
+        buffer[position] = value % 10 + ord("0")
         value //= 10
         position -= 1
         length -= 1
 
 
-def encode_str(buffer: bytearray, position: int, value: Optional[str], encoding: str) -> int:
+def encode_str(
+    buffer: bytearray, position: int, value: Optional[str], encoding: str
+) -> int:
     """
     Encode the string value.
 
@@ -115,16 +114,18 @@ def read_record(stream: BinaryIO, charset=ANSI) -> Optional[MarcRecord]:
     while record[directory] != FIELD_DELIMITER:
         # если нарвались на разделитель, значит, справочник закончился
 
-        tag = parse_int(record[directory:directory + 3])
-        field_length = parse_int(record[directory + 3:directory + 7])
-        field_offset = parse_int(record[directory + 7:directory + 12]) + base_address
+        tag = parse_int(record[directory : directory + 3])
+        field_length = parse_int(record[directory + 3 : directory + 7])
+        field_offset = parse_int(record[directory + 7 : directory + 12]) + base_address
         field = RecordField(tag)
         result.fields.append(field)
 
         if tag < 10:
             # фиксированное поле
             # не может содержать подполей и индикаторов
-            field.value = record[field_offset:field_offset + field_length - 1].decode(charset)
+            field.value = record[field_offset : field_offset + field_length - 1].decode(
+                charset
+            )
         else:
             # поле переменной длины
             # содержит два однобайтных индикатора
@@ -151,8 +152,9 @@ def read_record(stream: BinaryIO, charset=ANSI) -> Optional[MarcRecord]:
                     if record[position] == SUBFIELD_DELIMITER:
                         break
                     position += 1
-                subfield = SubField(chr(record[start + 1]),
-                                    record[start + 2:position].decode(charset))
+                subfield = SubField(
+                    chr(record[start + 1]), record[start + 2 : position].decode(charset)
+                )
                 field.subfields.append(subfield)
                 start = position
 
@@ -178,7 +180,6 @@ def write_record(stream: BinaryIO, record: MarcRecord, encoding: str) -> None:
 
     # Сначала подсчитываем общую длину записи
     for field in record.fields:
-
         if field.tag <= 0 or field.tag >= 1000:
             # Невозможно закодировать тег поля
             raise Exception
@@ -195,7 +196,7 @@ def write_record(stream: BinaryIO, record: MarcRecord, encoding: str) -> None:
             for subfield in field.subfields:
                 code = subfield.code
                 if code is None or ord(code) <= 32 or ord(code) >= 255:
-                    raise IrbisError('Bad code: ' + safe_str(code))
+                    raise IrbisError("Bad code: " + safe_str(code))
                 fldlen += 2  # Признак подполя и его код
                 fldlen += len(subfield.value.encode(encoding))
         fldlen += 1  # Разделитель полей
@@ -224,18 +225,18 @@ def write_record(stream: BinaryIO, record: MarcRecord, encoding: str) -> None:
     encode_int(buffer, 0, 5, record_length)
     encode_int(buffer, 12, 5, base_address)
 
-    buffer[5] = ord('n') # Record status
-    buffer[6] = ord('a') # Record type
-    buffer[7] = ord('m') # Bibligraphical index
-    buffer[8] = ord('2')
-    buffer[10] = ord('2')
-    buffer[11] = ord('2')
-    buffer[17] = ord(' ') # Bibliographical level
-    buffer[18] = ord('i') # Cataloging rules
-    buffer[19] = ord(' ') # Related record
-    buffer[20] = ord('4') # Field length
-    buffer[21] = ord('5') # Field offset
-    buffer[22] = ord('0')
+    buffer[5] = ord("n")  # Record status
+    buffer[6] = ord("a")  # Record type
+    buffer[7] = ord("m")  # Bibligraphical index
+    buffer[8] = ord("2")
+    buffer[10] = ord("2")
+    buffer[11] = ord("2")
+    buffer[17] = ord(" ")  # Bibliographical level
+    buffer[18] = ord("i")  # Cataloging rules
+    buffer[19] = ord(" ")  # Related record
+    buffer[20] = ord("4")  # Field length
+    buffer[21] = ord("5")  # Field offset
+    buffer[22] = ord("0")
 
     # Кодируем конец справочника
     buffer[base_address - 1] = FIELD_DELIMITER
@@ -243,12 +244,9 @@ def write_record(stream: BinaryIO, record: MarcRecord, encoding: str) -> None:
     # Проходим по полям
     for i, field in enumerate(record.fields):
         # Кодируем справочник
-        encode_int(buffer, dictionary_position + 0, 3,
-                   field.tag)
-        encode_int(buffer, dictionary_position + 3, 4,
-                   field_length[i])
-        encode_int(buffer, dictionary_position + 7, 5,
-                   current_address - base_address)
+        encode_int(buffer, dictionary_position + 0, 3, field.tag)
+        encode_int(buffer, dictionary_position + 3, 4, field_length[i])
+        encode_int(buffer, dictionary_position + 7, 5, current_address - base_address)
 
         # Кодируем поле
         if field.tag < 10:
@@ -261,16 +259,16 @@ def write_record(stream: BinaryIO, record: MarcRecord, encoding: str) -> None:
             current_address += 2
 
             # Значение поля до первого разделителя
-            current_address = encode_str(buffer, current_address,
-                                         field.value, encoding)
+            current_address = encode_str(buffer, current_address, field.value, encoding)
 
             # Подполя
             for subfield in field.subfields:
                 buffer[current_address + 0] = SUBFIELD_DELIMITER
                 buffer[current_address + 1] = ord(subfield.code)
                 current_address += 2
-                current_address = encode_str(buffer, current_address,
-                                             subfield.value, encoding)
+                current_address = encode_str(
+                    buffer, current_address, subfield.value, encoding
+                )
         buffer[current_address] = FIELD_DELIMITER
         current_address += 1
         dictionary_position += 12
@@ -283,4 +281,4 @@ def write_record(stream: BinaryIO, record: MarcRecord, encoding: str) -> None:
     stream.write(buffer)
 
 
-__all__ = ['read_record', 'write_record']
+__all__ = ["read_record", "write_record"]

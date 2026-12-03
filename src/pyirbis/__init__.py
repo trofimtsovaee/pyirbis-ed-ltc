@@ -1,17 +1,15 @@
-# coding: utf-8
-
 # ManagedIrbis ported from C# to Python.
 # Python supported: 3.6.x
 # IRBIS64 supported: 2015 and higher
 
-__version__ = '0.1.0'
-__author__ = 'Alexey Mironov'
-__email__ = 'amironov73@gmail.com'
+__version__ = "0.1.0"
+__author__ = "Alexey Mironov"
+__email__ = "amironov73@gmail.com"
 
-__title__ = 'pyirbis'
-__summary__ = 'ManagedIrbis ported from C# to Python'
-__uri__ = 'http://arsmagna.ru'
+__title__ = "pyirbis"
+__summary__ = "ManagedIrbis ported from C# to Python"
+__uri__ = "http://arsmagna.ru"
 
 
-__license__ = 'MIT License'
-__copyright__ = 'Copyright 2018 Alexey Mironov'
+__license__ = "MIT License"
+__copyright__ = "Copyright 2018 Alexey Mironov"

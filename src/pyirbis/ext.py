@@ -1,18 +1,37 @@
-# coding: utf-8
-
 """
 Infrastructure related extended functionality for IRBIS64 client
 """
 
 import re
-from typing import List, Tuple, Dict, Iterable, Optional, Union
+from collections.abc import Iterable
+from typing import Dict, List, Optional, Tuple, Union
 
-from .core import IrbisConnection, FileSpecification, ClientQuery, ServerResponse, IniFile, \
-    safe_str, safe_int, irbis_to_lines, throw_value_error, same_string, \
-    ANSI, STOP_MARKER, SYSTEM, DATA, SHORT_DELIMITER, \
-    READ_TERMS, READ_TERMS_REVERSE, READ_TERMS_CODES, READ_POSTINGS, GET_USER_LIST, SET_USER_LIST, \
-    GET_SERVER_STAT, RECORD_LIST, PRINT
-
+from .core import (
+    ANSI,
+    DATA,
+    GET_SERVER_STAT,
+    GET_USER_LIST,
+    PRINT,
+    READ_POSTINGS,
+    READ_TERMS,
+    READ_TERMS_CODES,
+    READ_TERMS_REVERSE,
+    RECORD_LIST,
+    SET_USER_LIST,
+    SHORT_DELIMITER,
+    STOP_MARKER,
+    SYSTEM,
+    ClientQuery,
+    FileSpecification,
+    IniFile,
+    IrbisConnection,
+    ServerResponse,
+    irbis_to_lines,
+    safe_int,
+    safe_str,
+    same_string,
+    throw_value_error,
+)
 
 ###############################################################################
 
@@ -22,15 +41,15 @@ class MenuEntry:
     Пара строк в меню.
     """
 
-    __slots__ = 'code', 'comment'
+    __slots__ = "code", "comment"
 
-    def __init__(self, code: str = '', comment: str = '') -> None:
+    def __init__(self, code: str = "", comment: str = "") -> None:
         self.code: str = code
         self.comment: str = comment
 
     def __str__(self):
         if self.comment:
-            return self.code + ' - ' + self.comment
+            return self.code + " - " + self.comment
         return self.code
 
     def __repr__(self):
@@ -42,12 +61,12 @@ class MenuFile:
     Файл меню.
     """
 
-    __slots__ = ('entries',)
+    __slots__ = ("entries",)
 
     def __init__(self) -> None:
         self.entries: List[MenuEntry] = []
 
-    def add(self, code: str, comment: str = ''):
+    def add(self, code: str, comment: str = ""):
         """
         Add an entry to the menu.
 
@@ -84,8 +103,9 @@ class MenuFile:
 
         return None
 
-    def get_value(self, code: str,
-                  default_value: Optional[str] = None) -> Optional[str]:
+    def get_value(
+        self, code: str, default_value: Optional[str] = None
+    ) -> Optional[str]:
         """
         Get value for the specified code.
 
@@ -123,11 +143,11 @@ class MenuFile:
         :return: None
         """
 
-        with open(filename, 'wt', encoding=ANSI) as stream:
+        with open(filename, "wt", encoding=ANSI) as stream:
             for entry in self.entries:
-                stream.write(entry.code + '\n')
-                stream.write(entry.comment + '\n')
-            stream.write(STOP_MARKER + '\n')
+                stream.write(entry.code + "\n")
+                stream.write(entry.comment + "\n")
+            stream.write(STOP_MARKER + "\n")
 
     @staticmethod
     def trim_code(code: str) -> str:
@@ -138,7 +158,7 @@ class MenuFile:
         :return: Trimmed code
         """
 
-        result = code.strip(' -=:')
+        result = code.strip(" -=:")
         return result
 
     def __str__(self):
@@ -147,7 +167,7 @@ class MenuFile:
             result.append(entry.code)
             result.append(entry.comment)
         result.append(STOP_MARKER)
-        return '\n'.join(result)
+        return "\n".join(result)
 
     def __repr__(self):
         return self.__str__()
@@ -166,15 +186,16 @@ def load_menu(filename: str) -> MenuFile:
     :param filename: Имя файла
     :return: Меню
     """
-    with open(filename, 'rt', encoding=ANSI) as stream:
+    with open(filename, "rt", encoding=ANSI) as stream:
         result = MenuFile()
         lines = stream.readlines()
         result.parse(lines)
         return result
 
 
-def read_menu(connection: IrbisConnection,
-              specification: Union[FileSpecification, str]) -> MenuFile:
+def read_menu(
+    connection: IrbisConnection, specification: Union[FileSpecification, str]
+) -> MenuFile:
     """
     Чтение меню с сервера.
 
@@ -202,10 +223,21 @@ class ParFile:
     PAR-файл.
     """
 
-    __slots__ = ('xrf', 'mst', 'cnt', 'n01', 'n02', 'l01', 'l02', 'ifp',
-                 'any', 'pft', 'ext')
+    __slots__ = (
+        "any",
+        "cnt",
+        "ext",
+        "ifp",
+        "l01",
+        "l02",
+        "mst",
+        "n01",
+        "n02",
+        "pft",
+        "xrf",
+    )
 
-    def __init__(self, mst: str = '') -> None:
+    def __init__(self, mst: str = "") -> None:
         self.xrf: str = mst
         self.mst: str = mst
         self.cnt: str = mst
@@ -228,11 +260,12 @@ class ParFile:
         """
 
         import collections
-        result: Dict = collections.defaultdict(lambda: '')
+
+        result: Dict = collections.defaultdict(lambda: "")
         for line in text:
             if not line:
                 continue
-            parts = line.split('=', 1)
+            parts = line.split("=", 1)
             if len(parts) < 2:
                 continue
             key = parts[0].strip()
@@ -249,17 +282,17 @@ class ParFile:
         """
 
         paths = ParFile.make_dict(text)
-        self.xrf = paths['1']
-        self.mst = paths['2']
-        self.cnt = paths['3']
-        self.n01 = paths['4']
-        self.n02 = paths['5']
-        self.l01 = paths['6']
-        self.l02 = paths['7']
-        self.ifp = paths['8']
-        self.any = paths['9']
-        self.pft = paths['10']
-        self.ext = paths['11']
+        self.xrf = paths["1"]
+        self.mst = paths["2"]
+        self.cnt = paths["3"]
+        self.n01 = paths["4"]
+        self.n02 = paths["5"]
+        self.l01 = paths["6"]
+        self.l02 = paths["7"]
+        self.ifp = paths["8"]
+        self.any = paths["9"]
+        self.pft = paths["10"]
+        self.ext = paths["11"]
 
     def save(self, filename: str) -> None:
         """
@@ -268,32 +301,34 @@ class ParFile:
         :param filename: File to use
         :return: None
         """
-        with open(filename, 'wt', encoding=ANSI) as stream:
-            stream.write(f'1={self.xrf}\n')
-            stream.write(f'2={self.mst}\n')
-            stream.write(f'3={self.cnt}\n')
-            stream.write(f'4={self.n01}\n')
-            stream.write(f'5={self.n02}\n')
-            stream.write(f'6={self.l01}\n')
-            stream.write(f'7={self.l02}\n')
-            stream.write(f'8={self.ifp}\n')
-            stream.write(f'9={self.any}\n')
-            stream.write(f'10={self.pft}\n')
-            stream.write(f'11={self.ext}\n')
+        with open(filename, "wt", encoding=ANSI) as stream:
+            stream.write(f"1={self.xrf}\n")
+            stream.write(f"2={self.mst}\n")
+            stream.write(f"3={self.cnt}\n")
+            stream.write(f"4={self.n01}\n")
+            stream.write(f"5={self.n02}\n")
+            stream.write(f"6={self.l01}\n")
+            stream.write(f"7={self.l02}\n")
+            stream.write(f"8={self.ifp}\n")
+            stream.write(f"9={self.any}\n")
+            stream.write(f"10={self.pft}\n")
+            stream.write(f"11={self.ext}\n")
 
     def __str__(self):
-        result = ['1=' + self.xrf,
-                  '2=' + self.mst,
-                  '3=' + self.cnt,
-                  '4=' + self.n01,
-                  '5=' + self.n02,
-                  '6=' + self.l01,
-                  '7=' + self.l02,
-                  '8=' + self.ifp,
-                  '9=' + self.any,
-                  '10=' + self.pft,
-                  '11=' + self.ext]
-        return '\n'.join(result)
+        result = [
+            "1=" + self.xrf,
+            "2=" + self.mst,
+            "3=" + self.cnt,
+            "4=" + self.n01,
+            "5=" + self.n02,
+            "6=" + self.l01,
+            "7=" + self.l02,
+            "8=" + self.ifp,
+            "9=" + self.any,
+            "10=" + self.pft,
+            "11=" + self.ext,
+        ]
+        return "\n".join(result)
 
 
 def load_par_file(filename: str) -> ParFile:
@@ -305,14 +340,15 @@ def load_par_file(filename: str) -> ParFile:
     """
 
     result = ParFile()
-    with open(filename, 'rt', encoding=ANSI) as stream:
+    with open(filename, "rt", encoding=ANSI) as stream:
         lines = stream.readlines()
         result.parse(lines)
     return result
 
 
-def read_par_file(connection: IrbisConnection,
-                  specification: Union[FileSpecification, str]) -> ParFile:
+def read_par_file(
+    connection: IrbisConnection, specification: Union[FileSpecification, str]
+) -> ParFile:
     """
     Получение PAR-файла с сервера.
 
@@ -343,7 +379,7 @@ class TermPosting:
     Постинг терма.
     """
 
-    __slots__ = 'mfn', 'tag', 'occurrence', 'count', 'text'
+    __slots__ = "count", "mfn", "occurrence", "tag", "text"
 
     def __init__(self) -> None:
         self.mfn: int = 0
@@ -360,7 +396,7 @@ class TermPosting:
         :return: None
         """
 
-        parts = text.split('#', 4)
+        parts = text.split("#", 4)
         if len(parts) < 4:
             return
         self.mfn = int(parts[0])
@@ -371,9 +407,15 @@ class TermPosting:
             self.text = parts[4]
 
     def __str__(self):
-        return ' '.join([str(self.mfn), str(self.tag),
-                         str(self.occurrence), str(self.count),
-                         self.text])
+        return " ".join(
+            [
+                str(self.mfn),
+                str(self.tag),
+                str(self.occurrence),
+                str(self.count),
+                self.text,
+            ]
+        )
 
     def __repr__(self):
         return self.__str__()
@@ -387,9 +429,9 @@ class TermInfo:
     Информация о поисковом терме.
     """
 
-    __slots__ = 'count', 'text'
+    __slots__ = "count", "text"
 
-    def __init__(self, count: int = 0, text: str = '') -> None:
+    def __init__(self, count: int = 0, text: str = "") -> None:
         self.count: int = count
         self.text: str = text
 
@@ -403,16 +445,16 @@ class TermInfo:
         """
         result = []
         for line in lines:
-            parts = line.split('#', 1)
+            parts = line.split("#", 1)
             item = TermInfo(int(parts[0]), parts[1])
             result.append(item)
         return result
 
     def __str__(self):
-        return str(self.count) + '#' + self.text
+        return str(self.count) + "#" + self.text
 
     def __repr__(self):
-        return str(self.count) + '#' + self.text
+        return str(self.count) + "#" + self.text
 
 
 ###############################################################################
@@ -423,21 +465,22 @@ class TermParameters:
     Параметры для команды ReadTerms
     """
 
-    __slots__ = 'database', 'number', 'reverse', 'start', 'format'
+    __slots__ = "database", "format", "number", "reverse", "start"
 
     def __init__(self, start: str = None, number: int = 10) -> None:
-        self.database: str = ''
+        self.database: str = ""
         self.number: int = number
         self.reverse: bool = False
         self.start: Optional[str] = start
         self.format: Optional[str] = None
 
     def __str__(self):
-        return str(self.number) + ' ' + safe_str(self.format)
+        return str(self.number) + " " + safe_str(self.format)
 
 
-def read_terms(connection: IrbisConnection,
-               parameters: Union[TermParameters, str, Tuple[str, int]]) -> List[TermInfo]:
+def read_terms(
+    connection: IrbisConnection, parameters: Union[TermParameters, str, Tuple[str, int]]
+) -> List[TermInfo]:
     """
     Получение термов поискового словаря.
 
@@ -481,7 +524,7 @@ class PostingParameters:
     Параметры для команды ReadPostings.
     """
 
-    __slots__ = 'database', 'first', 'fmt', 'number', 'terms'
+    __slots__ = "database", "first", "fmt", "number", "terms"
 
     def __init__(self, term: str = None, fmt: str = None) -> None:
         self.database: Optional[str] = None
@@ -499,9 +542,11 @@ class PostingParameters:
         return str(self.terms)
 
 
-def read_postings(connection: IrbisConnection,
-                  parameters: Union[PostingParameters, str],
-                  fmt: Optional[str] = None) -> List[TermPosting]:
+def read_postings(
+    connection: IrbisConnection,
+    parameters: Union[PostingParameters, str],
+    fmt: Optional[str] = None,
+) -> List[TermPosting]:
     """
     Считывание постингов для указанных термов из поискового словаря.
 
@@ -546,7 +591,7 @@ class TreeNode:
     TRE-file line.
     """
 
-    __slots__ = 'children', 'value', 'level'
+    __slots__ = "children", "level", "value"
 
     def __init__(self, value: Optional[str] = None, level: int = 0) -> None:
         self.children: List = []
@@ -589,9 +634,9 @@ class TreeFile:
     TRE-file.
     """
 
-    INDENT = '\u0009'
+    INDENT = "\u0009"
 
-    __slots__ = ('roots',)
+    __slots__ = ("roots",)
 
     def __init__(self):
         self.roots: List[TreeNode] = []
@@ -614,7 +659,9 @@ class TreeFile:
             index = TreeFile._arrange_nodes(nodes, level, index, count)
 
     @staticmethod
-    def _arrange_nodes(nodes: List[TreeNode], level: int, index: int, count: int) -> int:
+    def _arrange_nodes(
+        nodes: List[TreeNode], level: int, index: int, count: int
+    ) -> int:
         nxt = index + 1
         level2 = level + 1
         parent = nodes[index]
@@ -684,7 +731,7 @@ class TreeFile:
         :return: None
         """
 
-        with open(filename, 'wt', encoding=ANSI) as stream:
+        with open(filename, "wt", encoding=ANSI) as stream:
             text = str(self)
             stream.write(text)
 
@@ -693,7 +740,7 @@ class TreeFile:
         result = []
         for node in self.roots:
             result.extend(node.write())
-        return '\n'.join(result)
+        return "\n".join(result)
 
 
 def load_tree_file(filename: str) -> TreeFile:
@@ -705,14 +752,15 @@ def load_tree_file(filename: str) -> TreeFile:
     """
 
     result = TreeFile()
-    with open(filename, 'rt', encoding=ANSI) as stream:
+    with open(filename, "rt", encoding=ANSI) as stream:
         lines = stream.readlines()
         result.parse(lines)
     return result
 
 
-def read_tree_file(connection: IrbisConnection,
-                   specification: Union[FileSpecification, str]) -> TreeFile:
+def read_tree_file(
+    connection: IrbisConnection, specification: Union[FileSpecification, str]
+) -> TreeFile:
     """
     Чтение TRE-файла с сервера.
 
@@ -742,10 +790,20 @@ class SearchScenario:
     Сценарий поиска.
     """
 
-    __slots__ = ('name', 'prefix', 'type', 'menu', 'old',
-                 'correction', 'truncation', 'hint',
-                 'mod_by_dic_auto', 'logic', 'advance',
-                 'format')
+    __slots__ = (
+        "advance",
+        "correction",
+        "format",
+        "hint",
+        "logic",
+        "menu",
+        "mod_by_dic_auto",
+        "name",
+        "old",
+        "prefix",
+        "truncation",
+        "type",
+    )
 
     def __init__(self, name: Optional[str] = None) -> None:
         self.name: Optional[str] = name
@@ -770,39 +828,42 @@ class SearchScenario:
         :return: List of search scenarios
         """
 
-        section = ini.find('SEARCH')
+        section = ini.find("SEARCH")
         if not section:
             return []
-        count = safe_int(safe_str(section.get_value('ItemNumb', '0')))
+        count = safe_int(safe_str(section.get_value("ItemNumb", "0")))
         if not count:
             return []
         result = []
         for i in range(count):
-            name = section.get_value(f'ItemName{i}')
+            name = section.get_value(f"ItemName{i}")
             scenario = SearchScenario(name)
             result.append(scenario)
-            scenario.prefix = section.get_value(f'ItemPref{i}') or ''
-            scenario.type = safe_int(safe_str(section.get_value(f'ItemDictionType{i}', '0')))
-            scenario.menu = section.get_value(f'ItemMenu{i}')
+            scenario.prefix = section.get_value(f"ItemPref{i}") or ""
+            scenario.type = safe_int(
+                safe_str(section.get_value(f"ItemDictionType{i}", "0"))
+            )
+            scenario.menu = section.get_value(f"ItemMenu{i}")
             scenario.old = None
-            scenario.correction = section.get_value(f'ItemModByDic{i}')
-            scenario.truncation = bool(section.get_value(f'ItemTranc{i}', '0'))
-            scenario.hint = section.get_value(f'ItemHint{i}')
-            scenario.mod_by_dic_auto = section.get_value(f'ItemModByDicAuto{i}')
-            scenario.logic = safe_int(safe_str(section.get_value(f'ItemLogic{i}', '0')))
-            scenario.advance = section.get_value(f'ItemAdv{i}')
-            scenario.format = section.get_value(f'ItemPft{i}')
+            scenario.correction = section.get_value(f"ItemModByDic{i}")
+            scenario.truncation = bool(section.get_value(f"ItemTranc{i}", "0"))
+            scenario.hint = section.get_value(f"ItemHint{i}")
+            scenario.mod_by_dic_auto = section.get_value(f"ItemModByDicAuto{i}")
+            scenario.logic = safe_int(safe_str(section.get_value(f"ItemLogic{i}", "0")))
+            scenario.advance = section.get_value(f"ItemAdv{i}")
+            scenario.format = section.get_value(f"ItemPft{i}")
         return result
 
     def __str__(self):
         if not self.prefix:
             return safe_str(self.name)
 
-        return safe_str(self.name) + ' ' + safe_str(self.prefix)
+        return safe_str(self.name) + " " + safe_str(self.prefix)
 
 
-def read_search_scenario(connection: IrbisConnection,
-                         specification: Union[FileSpecification, str]) -> List[SearchScenario]:
+def read_search_scenario(
+    connection: IrbisConnection, specification: Union[FileSpecification, str]
+) -> List[SearchScenario]:
     """
     Read search scenario from the server.
 
@@ -835,11 +896,21 @@ class UserInfo:
     Информация о зарегистрированном пользователе системы.
     """
 
-    __slots__ = ('number', 'name', 'password', 'cataloger',
-                 'reader', 'circulation', 'acquisitions',
-                 'provision', 'administrator')
+    __slots__ = (
+        "acquisitions",
+        "administrator",
+        "cataloger",
+        "circulation",
+        "name",
+        "number",
+        "password",
+        "provision",
+        "reader",
+    )
 
-    def __init__(self, name: Optional[str] = None, password: Optional[str] = None) -> None:
+    def __init__(
+        self, name: Optional[str] = None, password: Optional[str] = None
+    ) -> None:
         self.number: Optional[str] = None
         self.name: Optional[str] = name
         self.password: Optional[str] = password
@@ -890,9 +961,9 @@ class UserInfo:
         """
 
         if same_string(value, default):
-            return ''
+            return ""
 
-        return prefix + '=' + safe_str(value) + ';'
+        return prefix + "=" + safe_str(value) + ";"
 
     def encode(self):
         """
@@ -901,19 +972,32 @@ class UserInfo:
         :return: Text representation of the user info.
         """
 
-        return self.name + '\n' + self.password + '\n' \
-               + UserInfo.format_pair('C', self.cataloger, "irbisc.ini") \
-               + UserInfo.format_pair('R', self.reader, "irbisr.ini") \
-               + UserInfo.format_pair('B', self.circulation, "irbisb.ini") \
-               + UserInfo.format_pair('M', self.acquisitions, "irbism.ini") \
-               + UserInfo.format_pair('K', self.provision, "irbisk.ini") \
-               + UserInfo.format_pair('A', self.administrator, "irbisa.ini")
+        return (
+            self.name
+            + "\n"
+            + self.password
+            + "\n"
+            + UserInfo.format_pair("C", self.cataloger, "irbisc.ini")
+            + UserInfo.format_pair("R", self.reader, "irbisr.ini")
+            + UserInfo.format_pair("B", self.circulation, "irbisb.ini")
+            + UserInfo.format_pair("M", self.acquisitions, "irbism.ini")
+            + UserInfo.format_pair("K", self.provision, "irbisk.ini")
+            + UserInfo.format_pair("A", self.administrator, "irbisa.ini")
+        )
 
     def __str__(self):
-        buffer = [self.number, self.name, self.password, self.cataloger,
-                  self.reader, self.circulation, self.acquisitions,
-                  self.provision, self.administrator]
-        return ' '.join(x for x in buffer if x)
+        buffer = [
+            self.number,
+            self.name,
+            self.password,
+            self.cataloger,
+            self.reader,
+            self.circulation,
+            self.acquisitions,
+            self.provision,
+            self.administrator,
+        ]
+        return " ".join(x for x in buffer if x)
 
 
 def get_user_list(connection: IrbisConnection) -> List[UserInfo]:
@@ -962,9 +1046,9 @@ class OptLine:
     Строка в OPT-файле.
     """
 
-    __slots__ = 'pattern', 'worksheet'
+    __slots__ = "pattern", "worksheet"
 
-    def __init__(self, pattern: str = '', worksheet: str = '') -> None:
+    def __init__(self, pattern: str = "", worksheet: str = "") -> None:
         self.pattern: str = pattern
         self.worksheet: str = worksheet
 
@@ -976,7 +1060,7 @@ class OptLine:
         :return: None
         """
 
-        parts = re.split(r'\s+', text.strip())
+        parts = re.split(r"\s+", text.strip())
         self.pattern = parts[0]
         self.worksheet = parts[1]
 
@@ -986,9 +1070,9 @@ class OptFile:
     OPT-файл.
     """
 
-    WILDCARD = '+'
+    WILDCARD = "+"
 
-    __slots__ = 'lines', 'length', 'tag'
+    __slots__ = "length", "lines", "tag"
 
     def __init__(self):
         self.lines: List[OptLine] = []
@@ -1010,7 +1094,7 @@ class OptFile:
             line = line.strip()
             if not line:
                 continue
-            if line.startswith('*'):
+            if line.startswith("*"):
                 continue
             one = OptLine()
             one.parse(line)
@@ -1091,7 +1175,7 @@ class OptFile:
         :param filename: Name of the file
         :return: None
         """
-        with open(filename, 'wt', encoding=ANSI) as stream:
+        with open(filename, "wt", encoding=ANSI) as stream:
             text = str(self)
             stream.write(text)
 
@@ -1100,7 +1184,7 @@ class OptFile:
         for line in self.lines:
             result.append(line.pattern.ljust(6) + line.worksheet)
         result.append(STOP_MARKER)
-        return '\n'.join(result)
+        return "\n".join(result)
 
 
 def load_opt_file(filename: str) -> OptFile:
@@ -1112,14 +1196,15 @@ def load_opt_file(filename: str) -> OptFile:
     """
 
     result = OptFile()
-    with open(filename, 'rt', encoding=ANSI) as stream:
+    with open(filename, "rt", encoding=ANSI) as stream:
         lines = stream.readlines()
         result.parse(lines)
     return result
 
 
-def read_opt_file(connection: IrbisConnection,
-                  specification: Union[FileSpecification, str]) -> OptFile:
+def read_opt_file(
+    connection: IrbisConnection, specification: Union[FileSpecification, str]
+) -> OptFile:
     """
     Получение файла оптимизации рабочих листов с сервера.
 
@@ -1148,9 +1233,18 @@ class ClientInfo:
     (не обязательно о текущем)
     """
 
-    __slots__ = ('number', 'ip_address', 'port', 'name', 'client_id',
-                 'workstation', 'registered', 'acknowledged',
-                 'last_command', 'command_number')
+    __slots__ = (
+        "acknowledged",
+        "client_id",
+        "command_number",
+        "ip_address",
+        "last_command",
+        "name",
+        "number",
+        "port",
+        "registered",
+        "workstation",
+    )
 
     def __init__(self):
         self.number: str = None
@@ -1165,10 +1259,20 @@ class ClientInfo:
         self.command_number: str = None
 
     def __str__(self):
-        return ' '.join([self.number, self.ip_address, self.port, self.name,
-                         self.client_id, self.workstation,
-                         self.registered, self.acknowledged,
-                         self.last_command, self.command_number])
+        return " ".join(
+            [
+                self.number,
+                self.ip_address,
+                self.port,
+                self.name,
+                self.client_id,
+                self.workstation,
+                self.registered,
+                self.acknowledged,
+                self.last_command,
+                self.command_number,
+            ]
+        )
 
     def __repr__(self):
         return self.__str__()
@@ -1182,7 +1286,7 @@ class ServerStat:
     Статистика работы ИРБИС-сервера
     """
 
-    __slots__ = 'running_clients', 'client_count', 'total_command_count'
+    __slots__ = "client_count", "running_clients", "total_command_count"
 
     def __init__(self):
         self.running_clients: [ClientInfo] = []
@@ -1218,7 +1322,7 @@ class ServerStat:
             self.running_clients.append(client)
 
     def __str__(self):
-        return str(self.client_count) + ', ' + str(self.total_command_count)
+        return str(self.client_count) + ", " + str(self.total_command_count)
 
 
 def get_server_stat(connection: IrbisConnection) -> ServerStat:
@@ -1249,11 +1353,21 @@ class DatabaseInfo:
     Информация о базе данных ИРБИС.
     """
 
-    __slots__ = ('name', 'description', 'max_mfn', 'logically_deleted',
-                 'physically_deleted', 'nonactualized', 'locked_records',
-                 'database_locked', 'read_only')
+    __slots__ = (
+        "database_locked",
+        "description",
+        "locked_records",
+        "logically_deleted",
+        "max_mfn",
+        "name",
+        "nonactualized",
+        "physically_deleted",
+        "read_only",
+    )
 
-    def __init__(self, name: Optional[str] = None, description: Optional[str] = None) -> None:
+    def __init__(
+        self, name: Optional[str] = None, description: Optional[str] = None
+    ) -> None:
         self.name: Optional[str] = name
         self.description: Optional[str] = description
         self.max_mfn: int = 0
@@ -1286,12 +1400,13 @@ class DatabaseInfo:
 
     def __str__(self):
         if not self.description:
-            return self.name or '(none)'
-        return self.name + ' - ' + self.description
+            return self.name or "(none)"
+        return self.name + " - " + self.description
 
 
-def get_database_info(connection: IrbisConnection,
-                      database: Optional[str] = None) -> DatabaseInfo:
+def get_database_info(
+    connection: IrbisConnection, database: Optional[str] = None
+) -> DatabaseInfo:
     """
     Получение информации о базе данных.
 
@@ -1323,8 +1438,17 @@ class TableDefinition:
     Определение таблицы, данные для команды TableCommand
     """
 
-    __slots__ = ('database', 'table', 'headers', 'mode', 'search',
-                 'min_mfn', 'max_mfn', 'sequential', 'mfn_list')
+    __slots__ = (
+        "database",
+        "headers",
+        "max_mfn",
+        "mfn_list",
+        "min_mfn",
+        "mode",
+        "search",
+        "sequential",
+        "table",
+    )
 
     def __init__(self):
         self.database: str = None
@@ -1338,8 +1462,7 @@ class TableDefinition:
         self.mfn_list: [int] = []
 
 
-def print_table(connection: IrbisConnection,
-                definition: TableDefinition) -> str:
+def print_table(connection: IrbisConnection, definition: TableDefinition) -> str:
     """
     Расформатирование таблицы.
 
@@ -1353,11 +1476,11 @@ def print_table(connection: IrbisConnection,
     database = definition.database or connection.database or throw_value_error()
     query = ClientQuery(connection, PRINT)
     query.ansi(database).ansi(definition.table)
-    query.ansi('')  # instead of the headers
+    query.ansi("")  # instead of the headers
     query.ansi(definition.mode).utf(definition.search)
     query.add(definition.min_mfn).add(definition.max_mfn)
     query.utf(definition.sequential)
-    query.ansi('')  # instead of the MFN list
+    query.ansi("")  # instead of the MFN list
     with connection.execute(query) as response:
         result = response.utf_remaining_text()
         return result
@@ -1374,9 +1497,9 @@ class AlphabetTable:
     Alphabet character table
     """
 
-    FILENAME = 'isisacw.tab'
+    FILENAME = "isisacw.tab"
 
-    __slots__ = ('characters',)
+    __slots__ = ("characters",)
 
     def __init__(self) -> None:
         self.characters: List[str] = []
@@ -1390,32 +1513,188 @@ class AlphabetTable:
         """
         result = AlphabetTable()
         result.characters = [
-            '\u0026', '\u0040', '\u0041', '\u0042', '\u0043', '\u0044', '\u0045',
-            '\u0046', '\u0047', '\u0048', '\u0049', '\u004A', '\u004B', '\u004C',
-            '\u004D', '\u004E', '\u004F', '\u0050', '\u0051', '\u0052', '\u0053',
-            '\u0054', '\u0055', '\u0056', '\u0057', '\u0058', '\u0059', '\u005A',
-            '\u0061', '\u0062', '\u0063', '\u0064', '\u0065', '\u0066', '\u0067',
-            '\u0068', '\u0069', '\u006A', '\u006B', '\u006C', '\u006D', '\u006E',
-            '\u006F', '\u0070', '\u0071', '\u0072', '\u0073', '\u0074', '\u0075',
-            '\u0076', '\u0077', '\u0078', '\u0079', '\u007A', '\u0098', '\u00A0',
-            '\u00A4', '\u00A6', '\u00A7', '\u00A9', '\u00AB', '\u00AC', '\u00AD',
-            '\u00AE', '\u00B0', '\u00B1', '\u00B5', '\u00B6', '\u00B7', '\u00BB',
-            '\u0401', '\u0402', '\u0403', '\u0404', '\u0405', '\u0406', '\u0407',
-            '\u0408', '\u0409', '\u040A', '\u040B', '\u040C', '\u040E', '\u040F',
-            '\u0410', '\u0411', '\u0412', '\u0413', '\u0414', '\u0415', '\u0416',
-            '\u0417', '\u0418', '\u0419', '\u041A', '\u041B', '\u041C', '\u041D',
-            '\u041E', '\u041F', '\u0420', '\u0421', '\u0422', '\u0423', '\u0424',
-            '\u0425', '\u0426', '\u0427', '\u0428', '\u0429', '\u042A', '\u042B',
-            '\u042C', '\u042D', '\u042E', '\u042F', '\u0430', '\u0431', '\u0432',
-            '\u0433', '\u0434', '\u0435', '\u0436', '\u0437', '\u0438', '\u0439',
-            '\u043A', '\u043B', '\u043C', '\u043D', '\u043E', '\u043F', '\u0440',
-            '\u0441', '\u0442', '\u0443', '\u0444', '\u0445', '\u0446', '\u0447',
-            '\u0448', '\u0449', '\u044A', '\u044B', '\u044C', '\u044D', '\u044E',
-            '\u044F', '\u0451', '\u0452', '\u0453', '\u0454', '\u0455', '\u0456',
-            '\u0457', '\u0458', '\u0459', '\u045A', '\u045B', '\u045C', '\u045E',
-            '\u045F', '\u0490', '\u0491', '\u2013', '\u2014', '\u2018', '\u2019',
-            '\u201A', '\u201C', '\u201D', '\u201E', '\u2020', '\u2021', '\u2022',
-            '\u2026', '\u2030', '\u2039', '\u203A', '\u20AC', '\u2116', '\u2122'
+            "\u0026",
+            "\u0040",
+            "\u0041",
+            "\u0042",
+            "\u0043",
+            "\u0044",
+            "\u0045",
+            "\u0046",
+            "\u0047",
+            "\u0048",
+            "\u0049",
+            "\u004a",
+            "\u004b",
+            "\u004c",
+            "\u004d",
+            "\u004e",
+            "\u004f",
+            "\u0050",
+            "\u0051",
+            "\u0052",
+            "\u0053",
+            "\u0054",
+            "\u0055",
+            "\u0056",
+            "\u0057",
+            "\u0058",
+            "\u0059",
+            "\u005a",
+            "\u0061",
+            "\u0062",
+            "\u0063",
+            "\u0064",
+            "\u0065",
+            "\u0066",
+            "\u0067",
+            "\u0068",
+            "\u0069",
+            "\u006a",
+            "\u006b",
+            "\u006c",
+            "\u006d",
+            "\u006e",
+            "\u006f",
+            "\u0070",
+            "\u0071",
+            "\u0072",
+            "\u0073",
+            "\u0074",
+            "\u0075",
+            "\u0076",
+            "\u0077",
+            "\u0078",
+            "\u0079",
+            "\u007a",
+            "\u0098",
+            "\u00a0",
+            "\u00a4",
+            "\u00a6",
+            "\u00a7",
+            "\u00a9",
+            "\u00ab",
+            "\u00ac",
+            "\u00ad",
+            "\u00ae",
+            "\u00b0",
+            "\u00b1",
+            "\u00b5",
+            "\u00b6",
+            "\u00b7",
+            "\u00bb",
+            "\u0401",
+            "\u0402",
+            "\u0403",
+            "\u0404",
+            "\u0405",
+            "\u0406",
+            "\u0407",
+            "\u0408",
+            "\u0409",
+            "\u040a",
+            "\u040b",
+            "\u040c",
+            "\u040e",
+            "\u040f",
+            "\u0410",
+            "\u0411",
+            "\u0412",
+            "\u0413",
+            "\u0414",
+            "\u0415",
+            "\u0416",
+            "\u0417",
+            "\u0418",
+            "\u0419",
+            "\u041a",
+            "\u041b",
+            "\u041c",
+            "\u041d",
+            "\u041e",
+            "\u041f",
+            "\u0420",
+            "\u0421",
+            "\u0422",
+            "\u0423",
+            "\u0424",
+            "\u0425",
+            "\u0426",
+            "\u0427",
+            "\u0428",
+            "\u0429",
+            "\u042a",
+            "\u042b",
+            "\u042c",
+            "\u042d",
+            "\u042e",
+            "\u042f",
+            "\u0430",
+            "\u0431",
+            "\u0432",
+            "\u0433",
+            "\u0434",
+            "\u0435",
+            "\u0436",
+            "\u0437",
+            "\u0438",
+            "\u0439",
+            "\u043a",
+            "\u043b",
+            "\u043c",
+            "\u043d",
+            "\u043e",
+            "\u043f",
+            "\u0440",
+            "\u0441",
+            "\u0442",
+            "\u0443",
+            "\u0444",
+            "\u0445",
+            "\u0446",
+            "\u0447",
+            "\u0448",
+            "\u0449",
+            "\u044a",
+            "\u044b",
+            "\u044c",
+            "\u044d",
+            "\u044e",
+            "\u044f",
+            "\u0451",
+            "\u0452",
+            "\u0453",
+            "\u0454",
+            "\u0455",
+            "\u0456",
+            "\u0457",
+            "\u0458",
+            "\u0459",
+            "\u045a",
+            "\u045b",
+            "\u045c",
+            "\u045e",
+            "\u045f",
+            "\u0490",
+            "\u0491",
+            "\u2013",
+            "\u2014",
+            "\u2018",
+            "\u2019",
+            "\u201a",
+            "\u201c",
+            "\u201d",
+            "\u201e",
+            "\u2020",
+            "\u2021",
+            "\u2022",
+            "\u2026",
+            "\u2030",
+            "\u2039",
+            "\u203a",
+            "\u20ac",
+            "\u2116",
+            "\u2122",
         ]
         return result
 
@@ -1436,7 +1715,7 @@ class AlphabetTable:
         :param text: Text to parse
         :return: None
         """
-        parts = re.findall(r'\d+', text)
+        parts = re.findall(r"\d+", text)
         array = bytearray(int(x) for x in parts if x and x.isdigit())
         array.remove(0x98)  # Этот символ не мапится
         self.characters = list(array.decode(ANSI))
@@ -1458,10 +1737,10 @@ class AlphabetTable:
                 accumulator.append(char)
             else:
                 if accumulator:
-                    result.append(''.join(accumulator))
+                    result.append("".join(accumulator))
                     accumulator.clear()
         if accumulator:
-            result.append(''.join(accumulator))
+            result.append("".join(accumulator))
         return result
 
     def trim(self, text: str) -> str:
@@ -1486,15 +1765,16 @@ def load_alphabet_table(filename: str) -> AlphabetTable:
     :param filename: Name of the file
     :return: Alphabet table
     """
-    with open(filename, 'rt', encoding=ANSI) as stream:
+    with open(filename, "rt", encoding=ANSI) as stream:
         text = stream.read()
     result = AlphabetTable()
     result.parse(text)
     return result
 
 
-def read_alphabet_table(connection: IrbisConnection,
-                        specification: Optional[FileSpecification] = None) -> AlphabetTable:
+def read_alphabet_table(
+    connection: IrbisConnection, specification: Optional[FileSpecification] = None
+) -> AlphabetTable:
     """
     Чтение алфавитной таблицы с сервера.
 
@@ -1529,9 +1809,9 @@ class UpperCaseTable:
     Upper-case character table.
     """
 
-    FILENAME = 'isisucw.tab'
+    FILENAME = "isisucw.tab"
 
-    __slots__ = ('mapping',)
+    __slots__ = ("mapping",)
 
     def __init__(self) -> None:
         self.mapping: Dict = dict()
@@ -1800,7 +2080,7 @@ class UpperCaseTable:
             chr(0x044C): chr(0x042C),
             chr(0x044D): chr(0x042D),
             chr(0x044E): chr(0x042E),
-            chr(0x044F): chr(0x042F)
+            chr(0x044F): chr(0x042F),
         }
         return result
 
@@ -1812,13 +2092,13 @@ class UpperCaseTable:
         :return: None
         """
 
-        parts = re.findall(r'\d+', text)
+        parts = re.findall(r"\d+", text)
         assert len(parts) == 256
         first = bytearray(int(x) for x in parts if x and x.isdigit())
-        first = first.replace(b'\x98', b'\x20')  # Этот символ не мапится
+        first = first.replace(b"\x98", b"\x20")  # Этот символ не мапится
         first_chars = list(first.decode(ANSI))
         second = bytearray(x for x in range(256))
-        second = second.replace(b'\x98', b'\x20')  # Этот символ не мапится
+        second = second.replace(b"\x98", b"\x20")  # Этот символ не мапится
         second_chars = list(second.decode(ANSI))
         for upper, lower in zip(first_chars, second_chars):
             self.mapping[lower] = upper
@@ -1836,7 +2116,7 @@ class UpperCaseTable:
                 result.append(self.mapping[char])
             else:
                 result.append(char)
-        return ''.join(result)
+        return "".join(result)
 
 
 def load_uppercase_table(filename: str) -> UpperCaseTable:
@@ -1846,15 +2126,16 @@ def load_uppercase_table(filename: str) -> UpperCaseTable:
     :param filename: Name of the file
     :return: Uppercase table
     """
-    with open(filename, 'rt', encoding=ANSI) as stream:
+    with open(filename, "rt", encoding=ANSI) as stream:
         text = stream.read()
     result = UpperCaseTable()
     result.parse(text)
     return result
 
 
-def read_uppercase_table(connection: IrbisConnection,
-                         specification: Optional[FileSpecification] = None) -> UpperCaseTable:
+def read_uppercase_table(
+    connection: IrbisConnection, specification: Optional[FileSpecification] = None
+) -> UpperCaseTable:
     """
     Чтение таблицы преобразования в верхний регистр с сервера.
 
@@ -1882,9 +2163,30 @@ IrbisConnection.read_uppercase_table = read_uppercase_table  # type: ignore
 
 ###############################################################################
 
-__all__ = ['MenuEntry', 'MenuFile', 'load_menu', 'ParFile', 'load_par_file',
-           'TermPosting', 'TermInfo', 'TermParameters', 'PostingParameters',
-           'TreeNode', 'TreeFile', 'load_tree_file', 'SearchScenario',
-           'UserInfo', 'OptLine', 'OptFile', 'load_opt_file', 'ClientInfo',
-           'ServerStat', 'DatabaseInfo', 'TableDefinition', 'AlphabetTable',
-           'load_alphabet_table', 'UpperCaseTable', 'load_uppercase_table']
+__all__ = [
+    "AlphabetTable",
+    "ClientInfo",
+    "DatabaseInfo",
+    "MenuEntry",
+    "MenuFile",
+    "OptFile",
+    "OptLine",
+    "ParFile",
+    "PostingParameters",
+    "SearchScenario",
+    "ServerStat",
+    "TableDefinition",
+    "TermInfo",
+    "TermParameters",
+    "TermPosting",
+    "TreeFile",
+    "TreeNode",
+    "UpperCaseTable",
+    "UserInfo",
+    "load_alphabet_table",
+    "load_menu",
+    "load_opt_file",
+    "load_par_file",
+    "load_tree_file",
+    "load_uppercase_table",
+]

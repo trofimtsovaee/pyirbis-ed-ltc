@@ -1,14 +1,10 @@
-# coding: utf-8
-
 """
 Reading and writing plain text files in IRBIS format.
 """
 
+from typing import Optional, TextIO
 
-from typing import Optional
-from typing import TextIO
-
-from .core import STOP_MARKER, RecordField, MarcRecord, safe_str
+from .core import STOP_MARKER, MarcRecord, RecordField, safe_str
 
 
 def read_text_record(stream: TextIO) -> Optional[MarcRecord]:
@@ -27,9 +23,9 @@ def read_text_record(stream: TextIO) -> Optional[MarcRecord]:
         line = line.strip()
         if line.startswith(STOP_MARKER):
             break
-        if not line.startswith('#'):
+        if not line.startswith("#"):
             break
-        parts = line[1:].split(':', 1)
+        parts = line[1:].split(":", 1)
         if len(parts) != 2:
             break
         tag = int(parts[0])
@@ -57,12 +53,12 @@ def write_text_record(stream: TextIO, record: MarcRecord) -> None:
     assert record
 
     for field in record.fields:
-        parts = ['#' + str(field.tag) + ': ' + safe_str(field.value)]
+        parts = ["#" + str(field.tag) + ": " + safe_str(field.value)]
         for subfield in field.subfields:
             parts.extend(str(subfield))
-        line = ''.join(parts) + '\n'
+        line = "".join(parts) + "\n"
         stream.write(line)
-    stream.write(STOP_MARKER + '\n')
+    stream.write(STOP_MARKER + "\n")
 
 
-__all__ = ['read_text_record', 'write_text_record']
+__all__ = ["read_text_record", "write_text_record"]

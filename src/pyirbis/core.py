@@ -1,5 +1,3 @@
-# coding: utf-8
-
 """
 Модуль содержит основную функциональность по работе с сервером ИРБИС64,
 в т. ч. для манипуляций с записями.
@@ -7,7 +5,8 @@
 
 import random
 import socket
-from typing import Union, Optional, SupportsInt, List, Iterable
+from collections.abc import Iterable
+from typing import List, Optional, SupportsInt, Union
 
 # Max number of postings
 
@@ -15,13 +14,13 @@ MAX_POSTINGS = 32758
 
 # Encodings
 
-ANSI = 'cp1251'
-UTF = 'utf-8'
-OEM = 'cp866'
+ANSI = "cp1251"
+UTF = "utf-8"
+OEM = "cp866"
 
 # Stop marker for menus
 
-STOP_MARKER = '*****'
+STOP_MARKER = "*****"
 
 # Record status
 
@@ -44,145 +43,145 @@ INTERNAL_RESOURCE = 12
 
 # Text delimiters
 
-IRBIS_DELIMITER = '\x1F\x1E'
-SHORT_DELIMITER = '\x1E'
-OTHER_DELIMITER = '\x1F'
-MSDOS_DELIMITER = '\r\n'
+IRBIS_DELIMITER = "\x1f\x1e"
+SHORT_DELIMITER = "\x1e"
+OTHER_DELIMITER = "\x1f"
+MSDOS_DELIMITER = "\r\n"
 
 # Common formats
 
 ALL = "&uf('+0')"
-BRIEF = '@brief'
-IBIS = '@ibiskw_h'
-INFORMATIONAL = '@info_w'
-OPTIMIZED = '@'
+BRIEF = "@brief"
+IBIS = "@ibiskw_h"
+INFORMATIONAL = "@info_w"
+OPTIMIZED = "@"
 
 # Command codes
 
 # Получение признака монопольной блокировки базы данных
-EXCLUSIVE_DATABASE_LOCK = '#'
+EXCLUSIVE_DATABASE_LOCK = "#"
 
 # Получение списка удаленных, неактуализированных
 # и заблокированных записей
-RECORD_LIST = '0'
+RECORD_LIST = "0"
 
 # Получение версии сервера
-SERVER_INFO = '1'
+SERVER_INFO = "1"
 
 # Получение статистики по базе данных
-DATABASE_STAT = '2'
+DATABASE_STAT = "2"
 
 # Глобальная корректировка
-GLOBAL_CORRECTION = '5'
+GLOBAL_CORRECTION = "5"
 
 # Сохранение группы записей
-SAVE_RECORD_GROUP = '6'
+SAVE_RECORD_GROUP = "6"
 
 # Печать
-PRINT = '7'
+PRINT = "7"
 
 # Запись параметров в ini - файл, расположенный на сервере
-UPDATE_INI_FILE = '8'
+UPDATE_INI_FILE = "8"
 
-IMPORT_ISO = '9'
+IMPORT_ISO = "9"
 
 # Регистрация клиента на сервере
-REGISTER_CLIENT = 'A'
+REGISTER_CLIENT = "A"
 
 # Разрегистрация клиента
-UNREGISTER_CLIENT = 'B'
+UNREGISTER_CLIENT = "B"
 
 # Чтение записи, ее расформатирование
-READ_RECORD = 'C'
+READ_RECORD = "C"
 
 # Сохранение записи
-UPDATE_RECORD = 'D'
+UPDATE_RECORD = "D"
 
 # Разблокировка записи
-UNLOCK_RECORD = 'E'
+UNLOCK_RECORD = "E"
 
 # Актуализация записи
-ACTUALIZE_RECORD = 'F'
+ACTUALIZE_RECORD = "F"
 
 # Форматирование записи или группы записей
-FORMAT_RECORD = 'G'
+FORMAT_RECORD = "G"
 
 # Получение терминов и ссылок словаря,
 # форматирование записей
-READ_TERMS = 'H'
+READ_TERMS = "H"
 
 # Получение ссылок для термина (списка терминов)
-READ_POSTINGS = 'I'
+READ_POSTINGS = "I"
 
 # Глобальная корректировка виртуальной записи
-CORRECT_VIRTUAL_RECORD = 'J'
+CORRECT_VIRTUAL_RECORD = "J"
 
 # Поиск записей с опциональным форматированием
-SEARCH = 'K'
+SEARCH = "K"
 
 # Получение / сохранение текстового файла,
 # расположенного на сервере (группы текстовых файлов)
-READ_DOCUMENT = 'L'
+READ_DOCUMENT = "L"
 
-BACKUP = 'M'
+BACKUP = "M"
 
 # Пустая операция. Периодическое подтверждение
 # соединения с сервером
-NOP = 'N'
+NOP = "N"
 
 # Получение максимального MFN для базы данных
-GET_MAX_MFN = 'O'
+GET_MAX_MFN = "O"
 
 # Получение терминов и ссылок словаря в обратном порядке
-READ_TERMS_REVERSE = 'P'
+READ_TERMS_REVERSE = "P"
 
 # Разблокирование записей
-UNLOCK_RECORDS = 'Q'
+UNLOCK_RECORDS = "Q"
 
 # Полнотекстовый поиск
-FULL_TEXT_SEARCH = 'R'
+FULL_TEXT_SEARCH = "R"
 
 # Опустошение базы данных
-EMPTY_DATABASE = 'S'
+EMPTY_DATABASE = "S"
 
 # Создание базы данных
-CREATE_DATABASE = 'T'
+CREATE_DATABASE = "T"
 
 # Разблокирование базы данных
-UNLOCK_DATABASE = 'U'
+UNLOCK_DATABASE = "U"
 
 # Чтение ссылок для заданного MFN
-GET_RECORD_POSTINGS = 'V'
+GET_RECORD_POSTINGS = "V"
 
 # Удаление базы данных
-DELETE_DATABASE = 'W'
+DELETE_DATABASE = "W"
 
 # Реорганизация мастер - файла
-RELOAD_MASTER_FILE = 'X'
+RELOAD_MASTER_FILE = "X"
 
 # Реорганизация словаря
-RELOAD_DICTIONARY = 'Y'
+RELOAD_DICTIONARY = "Y"
 
 # Создание поискового словаря заново
-CREATE_DICTIONARY = 'Z'
+CREATE_DICTIONARY = "Z"
 
 # Получение статистики работы сервера
-GET_SERVER_STAT = '+1'
+GET_SERVER_STAT = "+1"
 
 # Получение списка запущенных процессов
-GET_PROCESS_LIST = '+3'
+GET_PROCESS_LIST = "+3"
 
 # Сохранение списка пользователей
-SET_USER_LIST = '+7'
+SET_USER_LIST = "+7"
 
 # Перезапуск сервера
-RESTART_SERVER = '+8'
+RESTART_SERVER = "+8"
 
 # Получение списка пользователей
-GET_USER_LIST = '+9'
+GET_USER_LIST = "+9"
 
 # Получение списка файлов на сервере
-LIST_FILES = '!'
+LIST_FILES = "!"
 
 ###############################################################################
 
@@ -216,7 +215,7 @@ def safe_str(obj) -> str:
     :return: Текстовое представление
     """
     if obj is None:
-        return ''
+        return ""
     return str(obj)
 
 
@@ -242,7 +241,7 @@ def throw_value_error() -> str:
     :return: None
     """
     raise ValueError()
-    return ''
+    return ""
 
 
 def irbis_to_dos(text: str) -> str:
@@ -252,7 +251,7 @@ def irbis_to_dos(text: str) -> str:
     :param text: Text to convert
     :return: Converted text
     """
-    return text.replace(IRBIS_DELIMITER, '\n')
+    return text.replace(IRBIS_DELIMITER, "\n")
 
 
 def irbis_to_lines(text: str) -> List[str]:
@@ -283,39 +282,39 @@ def remove_comments(text: str) -> str:
     :return: Очищенный код
     """
 
-    if '/*' not in text:
+    if "/*" not in text:
         return text
 
     result = []
-    state = ''
+    state = ""
     index = 0
     length = len(text)
     while index < length:
         char = text[index]
-        if state in ("'", '"', '|'):
+        if state in ("'", '"', "|"):
             if char == state:
-                state = ''
+                state = ""
             result.append(char)
         else:
-            if char == '/':
-                if index + 1 < length and text[index + 1] == '*':
+            if char == "/":
+                if index + 1 < length and text[index + 1] == "*":
                     while index < length:
                         char = text[index]
-                        if char in ('\r', '\n'):
+                        if char in ("\r", "\n"):
                             result.append(char)
                             break
                         index = index + 1
                 else:
                     result.append(char)
             else:
-                if char in ("'", '"', '|'):
+                if char in ("'", '"', "|"):
                     state = char
                     result.append(char)
                 else:
                     result.append(char)
         index = index + 1
 
-    return ''.join(result)
+    return "".join(result)
 
 
 def prepare_format(text: str) -> str:
@@ -332,7 +331,7 @@ def prepare_format(text: str) -> str:
 
     flag = False
     for char in text:
-        if char < ' ':
+        if char < " ":
             flag = True
             break
 
@@ -341,15 +340,16 @@ def prepare_format(text: str) -> str:
 
     result = []
     for char in text:
-        if char >= ' ':
+        if char >= " ":
             result.append(char)
 
-    return ''.join(result)
+    return "".join(result)
 
 
 ###############################################################################
 
 # Исключение - ошибка протокола
+
 
 def get_error_description(code: int) -> str:
     """
@@ -360,58 +360,58 @@ def get_error_description(code: int) -> str:
     """
 
     errors = {
-        -100: 'Заданный MFN вне пределов БД',
-        -101: 'Ошибочный размер полки',
-        -102: 'Ошибочный номер полки',
-        -140: 'MFN вне пределов БД',
-        -141: 'Ошибка чтения',
-        -200: 'Указанное поле отсутствует',
-        -201: 'Предыдущая версия записи отсутствует',
-        -202: 'Заданный термин не найден (термин не существует)',
-        -203: 'Последний термин в списке',
-        -204: 'Первый термин в списке',
-        -300: 'База данных монопольно заблокирована',
-        -301: 'База данных монопольно заблокирована',
-        -400: 'Ошибка при открытии файлов MST или XRF (ошибка файла данных)',
-        -401: 'Ошибка при открытии файлов IFP (ошибка файла индекса)',
-        -402: 'Ошибка при записи',
-        -403: 'Ошибка при актуализации',
-        -600: 'Запись логически удалена',
-        -601: 'Запись физически удалена',
-        -602: 'Запись заблокирована на ввод',
-        -603: 'Запись логически удалена',
-        -605: 'Запись физически удалена',
-        -607: 'Ошибка autoin.gbl',
-        -608: 'Ошибка версии записи',
-        -700: 'Ошибка создания резервной копии',
-        -701: 'Ошибка восстановления из резервной копии',
-        -702: 'Ошибка сортировки',
-        -703: 'Ошибочный термин',
-        -704: 'Ошибка создания словаря',
-        -705: 'Ошибка загрузки словаря',
-        -800: 'Ошибка в параметрах глобальной корректировки',
-        -801: 'ERR_GBL_REP',
-        -801: 'ERR_GBL_MET',
-        -1111: 'Ошибка исполнения сервера (SERVER_EXECUTE_ERROR)',
-        -2222: 'Ошибка в протоколе (WRONG_PROTOCOL)',
-        -3333: 'Незарегистрированный клиент (ошибка входа на сервер) (клиент не в списке)',
-        -3334: 'Клиент не выполнил вход на сервер (клиент не используется)',
-        -3335: 'Неправильный уникальный идентификатор клиента',
-        -3336: 'Нет доступа к командам АРМ',
-        -3337: 'Клиент уже зарегистрирован',
-        -3338: 'Недопустимый клиент',
-        -4444: 'Неверный пароль',
-        -5555: 'Файл не существует',
-        -6666: 'Сервер перегружен. Достигнуто максимальное число потоков обработки',
-        -7777: 'Не удалось запустить/прервать поток администратора (ошибка процесса)',
-        -8888: 'Общая ошибка',
+        -100: "Заданный MFN вне пределов БД",
+        -101: "Ошибочный размер полки",
+        -102: "Ошибочный номер полки",
+        -140: "MFN вне пределов БД",
+        -141: "Ошибка чтения",
+        -200: "Указанное поле отсутствует",
+        -201: "Предыдущая версия записи отсутствует",
+        -202: "Заданный термин не найден (термин не существует)",
+        -203: "Последний термин в списке",
+        -204: "Первый термин в списке",
+        -300: "База данных монопольно заблокирована",
+        -301: "База данных монопольно заблокирована",
+        -400: "Ошибка при открытии файлов MST или XRF (ошибка файла данных)",
+        -401: "Ошибка при открытии файлов IFP (ошибка файла индекса)",
+        -402: "Ошибка при записи",
+        -403: "Ошибка при актуализации",
+        -600: "Запись логически удалена",
+        -601: "Запись физически удалена",
+        -602: "Запись заблокирована на ввод",
+        -603: "Запись логически удалена",
+        -605: "Запись физически удалена",
+        -607: "Ошибка autoin.gbl",
+        -608: "Ошибка версии записи",
+        -700: "Ошибка создания резервной копии",
+        -701: "Ошибка восстановления из резервной копии",
+        -702: "Ошибка сортировки",
+        -703: "Ошибочный термин",
+        -704: "Ошибка создания словаря",
+        -705: "Ошибка загрузки словаря",
+        -800: "Ошибка в параметрах глобальной корректировки",
+        -801: "ERR_GBL_REP",
+        -801: "ERR_GBL_MET",
+        -1111: "Ошибка исполнения сервера (SERVER_EXECUTE_ERROR)",
+        -2222: "Ошибка в протоколе (WRONG_PROTOCOL)",
+        -3333: "Незарегистрированный клиент (ошибка входа на сервер) (клиент не в списке)",
+        -3334: "Клиент не выполнил вход на сервер (клиент не используется)",
+        -3335: "Неправильный уникальный идентификатор клиента",
+        -3336: "Нет доступа к командам АРМ",
+        -3337: "Клиент уже зарегистрирован",
+        -3338: "Недопустимый клиент",
+        -4444: "Неверный пароль",
+        -5555: "Файл не существует",
+        -6666: "Сервер перегружен. Достигнуто максимальное число потоков обработки",
+        -7777: "Не удалось запустить/прервать поток администратора (ошибка процесса)",
+        -8888: "Общая ошибка",
     }
 
     if code >= 0:
-        return 'Нормальное завершение'
+        return "Нормальное завершение"
 
     if code not in errors:
-        return 'Неизвестная ошибка'
+        return "Неизвестная ошибка"
 
     return errors[code]
 
@@ -424,7 +424,7 @@ class IrbisError(Exception):
     Исключнение - ошибка протокола
     """
 
-    __slots__ = ('code', 'message')
+    __slots__ = ("code", "message")
 
     def __init__(self, code: Union[int, str] = 0) -> None:
         super().__init__(self)
@@ -436,7 +436,7 @@ class IrbisError(Exception):
     def __str__(self):
         if self.message is not None:
             return self.message
-        return f'{self.code}: {get_error_description(self.code)}'
+        return f"{self.code}: {get_error_description(self.code)}"
 
 
 ###############################################################################
@@ -447,7 +447,7 @@ class ClientQuery:
     Клиентский запрос.
     """
 
-    __slots__ = ('_memory',)
+    __slots__ = ("_memory",)
 
     def __init__(self, connection, command: str) -> None:
         self._memory = bytearray()
@@ -463,7 +463,7 @@ class ClientQuery:
         self.new_line()
         self.new_line()
 
-    def add(self, number: int) -> 'ClientQuery':
+    def add(self, number: int) -> "ClientQuery":
         """
         Добавление целого числа.
 
@@ -472,7 +472,7 @@ class ClientQuery:
         """
         return self.ansi(str(number))
 
-    def ansi(self, text: Optional[str]) -> 'ClientQuery':
+    def ansi(self, text: Optional[str]) -> "ClientQuery":
         """
         Добавление строки в кодировке ANSI.
 
@@ -481,7 +481,7 @@ class ClientQuery:
         """
         return self.append(text, ANSI)
 
-    def append(self, text: Optional[str], encoding: str) -> 'ClientQuery':
+    def append(self, text: Optional[str], encoding: str) -> "ClientQuery":
         """
         Добавление строки в указанной кодировке.
 
@@ -494,7 +494,7 @@ class ClientQuery:
         self.new_line()
         return self
 
-    def new_line(self) -> 'ClientQuery':
+    def new_line(self) -> "ClientQuery":
         """
         Перевод строки.
 
@@ -503,7 +503,7 @@ class ClientQuery:
         self._memory.append(0x0A)
         return self
 
-    def utf(self, text: Optional[str]) -> 'ClientQuery':
+    def utf(self, text: Optional[str]) -> "ClientQuery":
         """
         Добавление строки в кодировке UTF-8.
 
@@ -518,7 +518,7 @@ class ClientQuery:
 
         :return: Закодированный запрос
         """
-        prefix = (str(len(self._memory)) + '\n').encode(ANSI)
+        prefix = (str(len(self._memory)) + "\n").encode(ANSI)
         return prefix + self._memory
 
 
@@ -539,7 +539,7 @@ class FileSpecification:
     В случае чтения ресурса по пути 0 и 1 имя базы данных не задается.
     """
 
-    __slots__ = 'binary', 'path', 'database', 'filename', 'content'
+    __slots__ = "binary", "content", "database", "filename", "path"
 
     def __init__(self, path: int, database: Optional[str], filename: str) -> None:
         self.binary: bool = False
@@ -549,7 +549,7 @@ class FileSpecification:
         self.content: Optional[str] = None
 
     @staticmethod
-    def system(filename: str) -> 'FileSpecification':
+    def system(filename: str) -> "FileSpecification":
         """
         Создание спецификации файла, лежащего в системной папке ИРБИС64.
 
@@ -559,7 +559,7 @@ class FileSpecification:
         return FileSpecification(SYSTEM, None, filename)
 
     @staticmethod
-    def parse(text: str) -> 'FileSpecification':
+    def parse(text: str) -> "FileSpecification":
         """
         Разбор текстового представления спецификации.
 
@@ -568,7 +568,7 @@ class FileSpecification:
         """
         # TODO Take into consideration @ and & symbols
 
-        parts = text.split('.', 2)
+        parts = text.split(".", 2)
         result = FileSpecification(int(parts[0]), parts[1], parts[2])
         return result
 
@@ -576,18 +576,18 @@ class FileSpecification:
         result = self.filename
 
         if self.binary:
-            result = '@' + self.filename
+            result = "@" + self.filename
         else:
             if self.content:
-                result = '&' + self.filename
+                result = "&" + self.filename
 
         if self.path == 0 or self.path == 1:
-            result = str(self.path) + '..' + result
+            result = str(self.path) + ".." + result
         else:
-            result = str(self.path) + '.' + self.database + '.' + result
+            result = str(self.path) + "." + self.database + "." + result
 
         if self.content:
-            result = result + '&' + str(self.content)
+            result = result + "&" + str(self.content)
 
         return result
 
@@ -600,7 +600,15 @@ class ServerResponse:
     Ответ сервера.
     """
 
-    __slots__ = '_memory', 'command', 'client_id', 'query_id', 'length', 'version', 'return_code'
+    __slots__ = (
+        "_memory",
+        "client_id",
+        "command",
+        "length",
+        "query_id",
+        "return_code",
+        "version",
+    )
 
     def __init__(self, sock: socket.socket) -> None:
         self._memory: bytearray = bytearray()
@@ -692,7 +700,6 @@ class ServerResponse:
         """
 
         # Пока ничего не делаем
-        pass
 
     def get_binary_file(self) -> Optional[bytearray]:
         """
@@ -701,11 +708,11 @@ class ServerResponse:
         :return: Содержимое файла или None
         """
 
-        preamble = bytearray(b'IRBIS_BINARY_DATA')
+        preamble = bytearray(b"IRBIS_BINARY_DATA")
         index = self._memory.find(preamble)
         if index < 0:
             return None
-        return self._memory[index + len(preamble):]
+        return self._memory[index + len(preamble) :]
 
     def get_return_code(self) -> int:
         """
@@ -723,7 +730,6 @@ class ServerResponse:
 
         :return: None
         """
-        pass
 
     def may_be_number(self) -> int:
         """
@@ -838,8 +844,18 @@ class SearchParameters:
     Parameters for search request.
     """
 
-    __slots__ = ('database', 'first', 'format', 'max_mfn', 'min_mfn',
-                 'number', 'expression', 'sequential', 'filter', 'utf')
+    __slots__ = (
+        "database",
+        "expression",
+        "filter",
+        "first",
+        "format",
+        "max_mfn",
+        "min_mfn",
+        "number",
+        "sequential",
+        "utf",
+    )
 
     def __init__(self, expression: Optional[str] = None, number: int = 0) -> None:
         self.database: Optional[str] = None
@@ -865,16 +881,16 @@ class SubField:
     MARC record subfield with code and text value.
     """
 
-    DEFAULT_CODE = '\0'
+    DEFAULT_CODE = "\0"
 
-    __slots__ = 'code', 'value'
+    __slots__ = "code", "value"
 
     def __init__(self, code: str = DEFAULT_CODE, value: Optional[str] = None) -> None:
         code = code or SubField.DEFAULT_CODE
         self.code: str = code.lower()
         self.value: Optional[str] = value
 
-    def assign_from(self, other: 'SubField') -> None:
+    def assign_from(self, other: "SubField") -> None:
         """
         Присваивание от другого поля: код и значение
         берутся от другого подполя.
@@ -885,7 +901,7 @@ class SubField:
         self.code = other.code
         self.value = other.value
 
-    def clone(self) -> 'SubField':
+    def clone(self) -> "SubField":
         """
         Клонирование подполя.
 
@@ -895,8 +911,8 @@ class SubField:
 
     def __str__(self):
         if self.code == self.DEFAULT_CODE:
-            return ''
-        return '^' + self.code + (self.value or '')
+            return ""
+        return "^" + self.code + (self.value or "")
 
     def __repr__(self):
         return self.__str__()
@@ -916,11 +932,14 @@ class RecordField:
 
     DEFAULT_TAG = 0
 
-    __slots__ = 'tag', 'value', 'subfields'
+    __slots__ = "subfields", "tag", "value"
 
-    def __init__(self, tag: Optional[int] = DEFAULT_TAG,
-                 value: Union[SubField, str] = None,
-                 *subfields: SubField) -> None:
+    def __init__(
+        self,
+        tag: Optional[int] = DEFAULT_TAG,
+        value: Union[SubField, str] = None,
+        *subfields: SubField,
+    ) -> None:
         self.tag: int = tag or self.DEFAULT_TAG
         self.value: Optional[str] = None
         if isinstance(value, str):
@@ -930,7 +949,7 @@ class RecordField:
             self.subfields.append(value)
         self.subfields.extend(subfields)
 
-    def add(self, code: str, value: str = '') -> 'RecordField':
+    def add(self, code: str, value: str = "") -> "RecordField":
         """
         Добавление подполя с указанным кодом (и, возможно, значением)
         к записи.
@@ -964,7 +983,7 @@ class RecordField:
         code = code.lower()
         return [sf.value for sf in self.subfields if sf.code == code if sf.value]
 
-    def assign_from(self, other: 'RecordField') -> None:
+    def assign_from(self, other: "RecordField") -> None:
         """
         Присваивание от другого поля.
         1. Значение данного поля становится равным значению другого поля.
@@ -977,7 +996,7 @@ class RecordField:
         self.value = other.value
         self.subfields = [sf.clone() for sf in other.subfields]
 
-    def clear(self) -> 'RecordField':
+    def clear(self) -> "RecordField":
         """
         Очистка поля. Удаляются все подполя.
 
@@ -988,7 +1007,7 @@ class RecordField:
         self.subfields = []
         return self
 
-    def clone(self) -> 'RecordField':
+    def clone(self) -> "RecordField":
         """
         Создание полного клона поля.
 
@@ -1030,32 +1049,32 @@ class RecordField:
         :param line: Строка с текстовым представлением
         :return: None
         """
-        if '#' not in line:
-            if '^' not in line:
+        if "#" not in line:
+            if "^" not in line:
                 self.value = line
             else:
-                if line[0] != '^':
-                    parts = line.split('^', 1)
+                if line[0] != "^":
+                    parts = line.split("^", 1)
                     self.value = parts[0]
-                    parts = parts[1].split('^')
+                    parts = parts[1].split("^")
                 else:
-                    parts = line.split('^')
+                    parts = line.split("^")
                 for raw_item in parts:
                     if raw_item:
                         subfield = SubField(raw_item[:1], raw_item[1:])
                         self.subfields.append(subfield)
         else:
-            parts = line.split('#', 1)
+            parts = line.split("#", 1)
             self.tag = int(parts[0])
-            if '^' not in parts[1]:
+            if "^" not in parts[1]:
                 self.value = parts[1]
             else:
-                if parts[1][0] != '^':
-                    parts = parts[1].split('^', 1)
+                if parts[1][0] != "^":
+                    parts = parts[1].split("^", 1)
                     self.value = parts[0]
-                    parts = parts[1].split('^')
+                    parts = parts[1].split("^")
                 else:
-                    parts = parts[1].split('^')
+                    parts = parts[1].split("^")
                 for raw_item in parts:
                     if raw_item:
                         subfield = SubField(raw_item[:1], raw_item[1:])
@@ -1063,9 +1082,11 @@ class RecordField:
 
     def __str__(self):
         if not self.tag:
-            return ''
-        buffer = [str(self.tag), '#', self.value or ''] + [str(sf) for sf in self.subfields]
-        return ''.join(buffer)
+            return ""
+        buffer = [str(self.tag), "#", self.value or ""] + [
+            str(sf) for sf in self.subfields
+        ]
+        return "".join(buffer)
 
     def __repr__(self):
         return self.__str__()
@@ -1128,7 +1149,7 @@ class MarcRecord:
     MARC record with MFN, status, version and fields.
     """
 
-    __slots__ = 'database', 'mfn', 'version', 'status', 'fields'
+    __slots__ = "database", "fields", "mfn", "status", "version"
 
     def __init__(self, *fields: RecordField) -> None:
         self.database: Optional[str] = None
@@ -1138,8 +1159,9 @@ class MarcRecord:
         self.fields: List[RecordField] = []
         self.fields.extend(fields)
 
-    def add(self, tag: int, value: Union[str, SubField] = None,
-            *subfields: SubField) -> 'MarcRecord':
+    def add(
+        self, tag: int, value: Union[str, SubField] = None, *subfields: SubField
+    ) -> "MarcRecord":
         """
         Добавление поля (возможно, с значением и подполями) к записи.
 
@@ -1170,7 +1192,7 @@ class MarcRecord:
 
         return [f for f in self.fields if f.tag == tag]
 
-    def clear(self) -> 'MarcRecord':
+    def clear(self) -> "MarcRecord":
         """
         Очистка записи (удаление всех полей).
 
@@ -1180,7 +1202,7 @@ class MarcRecord:
         self.fields.clear()
         return self
 
-    def clone(self) -> 'MarcRecord':
+    def clone(self) -> "MarcRecord":
         """
         Клонирование записи.
 
@@ -1202,13 +1224,12 @@ class MarcRecord:
         :return: Список строк
         """
 
-        result = [str(self.mfn) + '#' + str(self.status),
-                  '0#' + str(self.version)]
+        result = [str(self.mfn) + "#" + str(self.status), "0#" + str(self.version)]
         for field in self.fields:
             result.append(str(field))
         return result
 
-    def fm(self, tag: int, code: str = '') -> Optional[str]:
+    def fm(self, tag: int, code: str = "") -> Optional[str]:
         """
         Текст первого поля с указанным тегом.
         :param tag: Тег
@@ -1222,7 +1243,7 @@ class MarcRecord:
                 return field.value
         return None
 
-    def fma(self, tag: int, code: str = '') -> List[str]:
+    def fma(self, tag: int, code: str = "") -> List[str]:
         """
         Тексты полей с указанным тегом.
 
@@ -1274,12 +1295,12 @@ class MarcRecord:
             return
 
         line = text[0]
-        parts = line.split('#')
+        parts = line.split("#")
         self.mfn = int(parts[0])
         if len(parts) != 1 and parts[1]:
             self.status = int(parts[1])
         line = text[1]
-        parts = line.split('#')
+        parts = line.split("#")
         self.version = int(parts[1])
         self.fields.clear()
         for line in text[2:]:
@@ -1289,7 +1310,7 @@ class MarcRecord:
 
     def __str__(self):
         result = [str(field) for field in self.fields]
-        return '\n'.join(result)
+        return "\n".join(result)
 
     def __repr__(self):
         return self.__str__()
@@ -1364,8 +1385,8 @@ class IrbisVersion:
     """
 
     def __init__(self):
-        self.organization = ''
-        self.version = ''
+        self.organization = ""
+        self.version = ""
         self.max_clients = 0
         self.connected_clients = 0
 
@@ -1387,11 +1408,13 @@ class IrbisVersion:
             self.max_clients = int(lines[3])
 
     def __str__(self):
-        buffer = [self.organization,
-                  self.version,
-                  str(self.connected_clients),
-                  str(self.max_clients)]
-        return '\n'.join(buffer)
+        buffer = [
+            self.organization,
+            self.version,
+            str(self.connected_clients),
+            str(self.max_clients),
+        ]
+        return "\n".join(buffer)
 
 
 ###############################################################################
@@ -1402,14 +1425,14 @@ class IniLine:
     Строка INI-файла
     """
 
-    __slots__ = 'key', 'value'
+    __slots__ = "key", "value"
 
     def __init__(self, key: Optional[str] = None, value: Optional[str] = None) -> None:
         self.key = key
         self.value = value
 
     def __str__(self):
-        return str(self.key) + '=' + str(self.value)
+        return str(self.key) + "=" + str(self.value)
 
     def __repr__(self):
         return self.__str__()
@@ -1434,7 +1457,7 @@ class IniSection:
     Секция INI-файла.
     """
 
-    __slots__ = 'name', 'lines'
+    __slots__ = "lines", "name"
 
     def __init__(self, name: Optional[str] = None) -> None:
         self.name: Optional[str] = name
@@ -1492,10 +1515,10 @@ class IniSection:
     def __str__(self):
         result = []
         if self.name:
-            result.append('[' + self.name + ']')
+            result.append("[" + self.name + "]")
         for line in self.lines:
             result.append(str(line))
-        return '\n'.join(result)
+        return "\n".join(result)
 
     def __repr__(self):
         return self.__str__()
@@ -1520,7 +1543,7 @@ class IniFile:
     INI-файл.
     """
 
-    __slots__ = ('sections',)
+    __slots__ = ("sections",)
 
     def __init__(self):
         self.sections = []
@@ -1552,7 +1575,9 @@ class IniFile:
             self.sections.append(result)
         return result
 
-    def get_value(self, name: str, key: str, default: Optional[str] = None) -> Optional[str]:
+    def get_value(
+        self, name: str, key: str, default: Optional[str] = None
+    ) -> Optional[str]:
         """
         Получение значения строки с указанными именем секции и ключом.
 
@@ -1593,12 +1618,12 @@ class IniFile:
             line = line.strip()
             if not line:
                 continue
-            if line.startswith('['):
+            if line.startswith("["):
                 line = line[1:-1]
                 section = IniSection(line)
                 self.sections.append(section)
             else:
-                parts = line.split('=', 1)
+                parts = line.split("=", 1)
                 key = parts[0]
                 value = None
                 if len(parts) > 1:
@@ -1613,7 +1638,7 @@ class IniFile:
         result = []
         for section in self.sections:
             result.append(str(section))
-        return '\n'.join(result)
+        return "\n".join(result)
 
     def __repr__(self):
         return self.__str__()
@@ -1641,27 +1666,45 @@ class ServerProcess:
     Информация о запущенном на сервере процессе.
     """
 
-    __slots__ = ('number', 'ip_address', 'name', 'client_id', 'workstation',
-                 'started', 'last_command', 'command_number',
-                 'process_id', 'state')
+    __slots__ = (
+        "client_id",
+        "command_number",
+        "ip_address",
+        "last_command",
+        "name",
+        "number",
+        "process_id",
+        "started",
+        "state",
+        "workstation",
+    )
 
     def __init__(self) -> None:
-        self.number: str = ''
-        self.ip_address: str = ''
-        self.name: str = ''
-        self.client_id: str = ''
-        self.workstation: str = ''
-        self.started: str = ''
-        self.last_command: str = ''
-        self.command_number: str = ''
-        self.process_id: str = ''
-        self.state: str = ''
+        self.number: str = ""
+        self.ip_address: str = ""
+        self.name: str = ""
+        self.client_id: str = ""
+        self.workstation: str = ""
+        self.started: str = ""
+        self.last_command: str = ""
+        self.command_number: str = ""
+        self.process_id: str = ""
+        self.state: str = ""
 
     def __str__(self):
-        buffer = [self.number, self.ip_address, self.name, self.client_id,
-                  self.workstation, self.started, self.last_command,
-                  self.command_number, self.process_id, self.state]
-        return '\n'.join(x for x in buffer if x)
+        buffer = [
+            self.number,
+            self.ip_address,
+            self.name,
+            self.client_id,
+            self.workstation,
+            self.started,
+            self.last_command,
+            self.command_number,
+            self.process_id,
+            self.state,
+        ]
+        return "\n".join(x for x in buffer if x)
 
 
 def parse_process_list(response: ServerResponse) -> List[ServerProcess]:
@@ -1704,22 +1747,36 @@ class IrbisConnection:
     Подключение к серверу
     """
 
-    DEFAULT_HOST = 'localhost'
+    DEFAULT_HOST = "localhost"
     DEFAULT_PORT = 6666
-    DEFAULT_DATABASE = 'IBIS'
+    DEFAULT_DATABASE = "IBIS"
 
     # TODO Do we need slots here?
 
-    __slots__ = ('host', 'port', 'username', 'password', 'database', 'workstation',
-                 'client_id', 'query_id', 'connected', '_stack', 'server_version',
-                 'ini_file')
+    __slots__ = (
+        "_stack",
+        "client_id",
+        "connected",
+        "database",
+        "host",
+        "ini_file",
+        "password",
+        "port",
+        "query_id",
+        "server_version",
+        "username",
+        "workstation",
+    )
 
-    def __init__(self, host: Optional[str] = None,
-                 port: int = 0,
-                 username: Optional[str] = None,
-                 password: Optional[str] = None,
-                 database: Optional[str] = None,
-                 workstation: str = 'C') -> None:
+    def __init__(
+        self,
+        host: Optional[str] = None,
+        port: int = 0,
+        username: Optional[str] = None,
+        password: Optional[str] = None,
+        database: Optional[str] = None,
+        workstation: str = "C",
+    ) -> None:
         self.host: str = host or IrbisConnection.DEFAULT_HOST
         self.port: int = port or IrbisConnection.DEFAULT_PORT
         self.username: Optional[str] = username
@@ -1751,11 +1808,14 @@ class IrbisConnection:
         with self.execute(query) as response:
             response.check_return_code()
 
-    def connect(self, host: Optional[str] = None,
-                port: int = 0,
-                username: Optional[str] = None,
-                password: Optional[str] = None,
-                database: Optional[str] = None) -> IniFile:
+    def connect(
+        self,
+        host: Optional[str] = None,
+        port: int = 0,
+        username: Optional[str] = None,
+        password: Optional[str] = None,
+        database: Optional[str] = None,
+    ) -> IniFile:
         """
         Подключение к серверу ИРБИС64.
 
@@ -1779,7 +1839,9 @@ class IrbisConnection:
 
         self.query_id = 0
         self.client_id = random.randint(100000, 999999)
-        query = ClientQuery(self, REGISTER_CLIENT).ansi(self.username).ansi(self.password)
+        query = (
+            ClientQuery(self, REGISTER_CLIENT).ansi(self.username).ansi(self.password)
+        )
         with self.execute(query) as response:
             response.check_return_code()
             self.server_version = response.version
@@ -1793,9 +1855,12 @@ class IrbisConnection:
             self.ini_file = result
             return result
 
-    def create_database(self, database: Optional[str] = None,
-                        description: Optional[str] = None,
-                        reader_access: bool = True) -> None:
+    def create_database(
+        self,
+        database: Optional[str] = None,
+        description: Optional[str] = None,
+        reader_access: bool = True,
+    ) -> None:
         """
         Создание базы данных.
 
@@ -1806,7 +1871,7 @@ class IrbisConnection:
         """
 
         database = database or self.database or throw_value_error()
-        description = description or ''
+        description = description or ""
 
         assert isinstance(database, str)
         assert isinstance(description, str)
@@ -1915,8 +1980,9 @@ class IrbisConnection:
         with self.execute(query):
             pass
 
-    def format_record(self, script: str, record: Union[MarcRecord, int],
-                      use_utf: bool = False) -> str:
+    def format_record(
+        self, script: str, record: Union[MarcRecord, int], use_utf: bool = False
+    ) -> str:
         """
         Форматирование записи с указанным MFN.
 
@@ -1935,12 +2001,12 @@ class IrbisConnection:
 
         script = prepare_format(script)
         if not script:
-            return ''
+            return ""
 
         query = ClientQuery(self, FORMAT_RECORD).ansi(self.database)
 
         if use_utf:
-            query.utf('!' + script)
+            query.utf("!" + script)
         else:
             query.ansi(script)
 
@@ -1951,10 +2017,12 @@ class IrbisConnection:
 
         with self.execute(query) as response:
             response.check_return_code()
-            result = response.utf_remaining_text().strip('\r\n')
+            result = response.utf_remaining_text().strip("\r\n")
             return result
 
-    def format_records(self, script: str, records: List[int], use_utf: bool = False) -> List[str]:
+    def format_records(
+        self, script: str, records: List[int], use_utf: bool = False
+    ) -> List[str]:
         """
         Форматирование группы записей по MFN.
 
@@ -1974,7 +2042,7 @@ class IrbisConnection:
 
         script = prepare_format(script)
         if not script:
-            return [''] * len(records)
+            return [""] * len(records)
 
         # TODO support long list of records
 
@@ -1984,7 +2052,7 @@ class IrbisConnection:
         query = ClientQuery(self, FORMAT_RECORD).ansi(self.database)
 
         if use_utf:
-            query.utf('!' + script)
+            query.utf("!" + script)
         else:
             query.ansi(script)
 
@@ -1995,7 +2063,7 @@ class IrbisConnection:
         with self.execute(query) as response:
             response.check_return_code()
             result = response.utf_remaining_lines()
-            result = [line.split('#', 1)[1] for line in result]
+            result = [line.split("#", 1)[1] for line in result]
             return result
 
     def get_max_mfn(self, database: Optional[str] = None) -> int:
@@ -2082,6 +2150,7 @@ class IrbisConnection:
         """
 
         import time
+
         client_id = str(self.client_id)
         while True:
             processes = self.list_processes()
@@ -2093,7 +2162,7 @@ class IrbisConnection:
             if not found:
                 break
             time.sleep(1)
-        filename = str(self.client_id) + '.ibf'
+        filename = str(self.client_id) + ".ibf"
         spec = FileSpecification.system(filename)
         result = self.read_text_file(spec)
         return result
@@ -2126,29 +2195,29 @@ class IrbisConnection:
         :return: None
         """
 
-        for item in text.split(';'):
+        for item in text.split(";"):
             if not item:
                 continue
-            parts = item.split('=', 1)
+            parts = item.split("=", 1)
             name = parts[0].strip().lower()
             value = parts[1].strip()
 
-            if name in ['host', 'server', 'address']:
+            if name in ["host", "server", "address"]:
                 self.host = value
 
-            if name == 'port':
+            if name == "port":
                 self.port = int(value)
 
-            if name in ['user', 'username', 'name', 'login']:
+            if name in ["user", "username", "name", "login"]:
                 self.username = value
 
-            if name in ['pwd', 'password']:
+            if name in ["pwd", "password"]:
                 self.password = value
 
-            if name in ['db', 'database', 'catalog']:
+            if name in ["db", "database", "catalog"]:
                 self.database = value
 
-            if name in ['arm', 'workstation']:
+            if name in ["arm", "workstation"]:
                 self.workstation = value
 
     def pop_database(self) -> str:
@@ -2178,7 +2247,9 @@ class IrbisConnection:
         self.database = database
         return result
 
-    def read_binary_file(self, specification: Union[FileSpecification, str]) -> Optional[bytearray]:
+    def read_binary_file(
+        self, specification: Union[FileSpecification, str]
+    ) -> Optional[bytearray]:
         """
         Чтение двоичного файла с сервера.
 
@@ -2288,7 +2359,9 @@ class IrbisConnection:
             result = irbis_to_dos(result)
             return result
 
-    def read_text_stream(self, specification: Union[FileSpecification, str]) -> ServerResponse:
+    def read_text_stream(
+        self, specification: Union[FileSpecification, str]
+    ) -> ServerResponse:
         """
         Получение текстового файла с сервера в виде потока.
 
@@ -2388,12 +2461,21 @@ class IrbisConnection:
         :return: Строка подключения
         """
 
-        return 'host=' + safe_str(self.host) + \
-               ';port=' + str(self.port) + \
-               ';username=' + safe_str(self.username) + \
-               ';password=' + safe_str(self.password) + \
-               ';database=' + safe_str(self.database) + \
-               ';workstation=' + safe_str(self.workstation) + ';'
+        return (
+            "host="
+            + safe_str(self.host)
+            + ";port="
+            + str(self.port)
+            + ";username="
+            + safe_str(self.username)
+            + ";password="
+            + safe_str(self.password)
+            + ";database="
+            + safe_str(self.database)
+            + ";workstation="
+            + safe_str(self.workstation)
+            + ";"
+        )
 
     def truncate_database(self, database: Optional[str] = None) -> None:
         """
@@ -2425,8 +2507,9 @@ class IrbisConnection:
         with self.execute_ansi(UNLOCK_DATABASE, database):
             pass
 
-    def unlock_records(self, records: List[int],
-                       database: Optional[str] = None) -> None:
+    def unlock_records(
+        self, records: List[int], database: Optional[str] = None
+    ) -> None:
         """
         Разблокирование записей.
 
@@ -2463,10 +2546,13 @@ class IrbisConnection:
             query.ansi(line)
         self.execute_forget(query)
 
-    def write_record(self, record: MarcRecord,
-                     lock: bool = False,
-                     actualize: bool = True,
-                     dont_parse: bool = False) -> int:
+    def write_record(
+        self,
+        record: MarcRecord,
+        lock: bool = False,
+        actualize: bool = True,
+        dont_parse: bool = False,
+    ) -> int:
         """
         Сохранение записи на сервере.
 
@@ -2487,7 +2573,12 @@ class IrbisConnection:
         assert isinstance(record, MarcRecord)
         assert isinstance(database, str)
 
-        query = ClientQuery(self, UPDATE_RECORD).ansi(database).add(int(lock)).add(int(actualize))
+        query = (
+            ClientQuery(self, UPDATE_RECORD)
+            .ansi(database)
+            .add(int(lock))
+            .add(int(actualize))
+        )
         query.utf(IRBIS_DELIMITER.join(record.encode()))
         with self.execute(query) as response:
             response.check_return_code()
@@ -2533,14 +2624,48 @@ class IrbisConnection:
 ###############################################################################
 
 
-__all__ = ['MAX_POSTINGS', 'ANSI', 'STOP_MARKER', 'LOGICALLY_DELETED',
-           'PHYSICALLY_DELETED', 'ABSENT', 'NON_ACTUALIZED', 'LAST', 'LOCKED',
-           'SYSTEM', 'DATA', 'MASTER_FILE', 'INVERTED_FILE', 'PARAMETER_FILE',
-           'FULL_TEXT', 'INTERNAL_RESOURCE', 'IRBIS_DELIMITER', 'SHORT_DELIMITER',
-           'MSDOS_DELIMITER', 'BRIEF', 'READ_TERMS_CODES', 'same_string',
-           'safe_str', 'safe_int', 'throw_value_error', 'irbis_to_lines',
-           'remove_comments', 'prepare_format', 'get_error_description',
-           'IrbisError', 'ClientQuery', 'FileSpecification', 'ServerResponse',
-           'SearchParameters', 'SubField', 'RecordField', 'MarcRecord',
-           'IrbisVersion', 'IniLine', 'IniSection', 'IniFile', 'ServerProcess',
-           'IrbisConnection']
+__all__ = [
+    "ABSENT",
+    "ANSI",
+    "BRIEF",
+    "DATA",
+    "FULL_TEXT",
+    "INTERNAL_RESOURCE",
+    "INVERTED_FILE",
+    "IRBIS_DELIMITER",
+    "LAST",
+    "LOCKED",
+    "LOGICALLY_DELETED",
+    "MASTER_FILE",
+    "MAX_POSTINGS",
+    "MSDOS_DELIMITER",
+    "NON_ACTUALIZED",
+    "PARAMETER_FILE",
+    "PHYSICALLY_DELETED",
+    "READ_TERMS_CODES",
+    "SHORT_DELIMITER",
+    "STOP_MARKER",
+    "SYSTEM",
+    "ClientQuery",
+    "FileSpecification",
+    "IniFile",
+    "IniLine",
+    "IniSection",
+    "IrbisConnection",
+    "IrbisError",
+    "IrbisVersion",
+    "MarcRecord",
+    "RecordField",
+    "SearchParameters",
+    "ServerProcess",
+    "ServerResponse",
+    "SubField",
+    "get_error_description",
+    "irbis_to_lines",
+    "prepare_format",
+    "remove_comments",
+    "safe_int",
+    "safe_str",
+    "same_string",
+    "throw_value_error",
+]
