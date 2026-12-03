@@ -44,3 +44,11 @@ markers = [
     "online: требует запущенный сервер ИРБИС64",
 ]
 addopts = "-m 'not online'"
+
+[tool.ruff]
+line-length = 88
+target-version = "py39"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I"]
+ignore = ["E203", "F841", "UP035", "FA100"]
