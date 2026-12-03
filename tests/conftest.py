@@ -1,6 +1,10 @@
 from pathlib import Path
-
 import pytest
+import os
+import tempfile
+
+# Кроссплатформенная замена переменной TMP для тестов
+os.environ['TMP'] = tempfile.gettempdir()
 
 # Путь к папке с тестовыми данными
 DATA_DIR = Path(__file__).parent / "data"
