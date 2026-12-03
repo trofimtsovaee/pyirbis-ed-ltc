@@ -34,6 +34,8 @@ jobs:
       - name: Install tox
         run: pip install tox
       - name: Run tests
+        env:
+          TMP: ${{ runner.temp }}
         run: tox -e py${{ matrix.python-version }}
 
   coverage:
