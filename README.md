@@ -1,25 +1,90 @@
-# PythonIrbis
+# pyirbis-ed-ltc
 
-ManagedIrbis ported to Python 3
+[![PyPI version](https://img.shields.io/pypi/v/pyirbis-ed-ltc)](https://pypi.org/project/pyirbis-ed-ltc/)
+[![Python versions](https://img.shields.io/pypi/pyversions/pyirbis-ed-ltc)](https://pypi.org/project/pyirbis-ed-ltc/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-ManagedIrbis (fully managed client for IRBIS64 library system) ported to Python.
+Клиент для библиотечной системы ИРБИС64 на чистом Python.
 
-### Supported environments
+Форк проекта [PythonIrbis](https://github.com/amironov73/PythonIrbis), переработанный для публикации в PyPI.
 
-PythonIrbis currently supports Python 3.6 and IRBIS64 2014 or later.
+## Установка
 
-### Links
+```bash
+pip install pyirbis-ed-ltc
+```
 
-- [Builds on AppVeyor](https://ci.appveyor.com/project/AlexeyMironov/pythonirbis/);
+## Быстрый старт
 
-### Build status
+```python
+import pyirbis
 
-[![Issues](https://img.shields.io/github/issues/amironov73/PythonIrbis.svg)](https://github.com/amironov73/PythonIrbis/issues)
-[![Release](https://img.shields.io/github/release/amironov73/PythonIrbis.svg)](https://github.com/amironov73/PythonIrbis/releases)
-[![Build status](https://img.shields.io/appveyor/ci/AlexeyMironov/pythonirbis.svg)](https://ci.appveyor.com/project/AlexeyMironov/pythonirbis/)
-[![FOSSA Status](https://app.fossa.io/api/projects/git%2Bgithub.com%2Famironov73%2FPythonIrbis.svg?type=shield)](https://app.fossa.io/projects/git%2Bgithub.com%2Famironov73%2FPythonIrbis?ref=badge_shield)
+# Подключение к серверу ИРБИС64
+with pyirbis.Connection(host="127.0.0.1", port=6666, 
+                        username="librarian", password="secret") as db:
+    # Поиск записей
+    records = db.search("K=Python")
+    print(f"Найдено записей: {len(records)}")
+    
+    # Чтение конкретной записи
+    record = db.read_record(1)
+    print(record)
+```
 
+## Примеры использования
 
+Дополнительные примеры находятся в папке [`docs/examples/`](docs/examples/):
 
-## License
-[![FOSSA Status](https://app.fossa.io/api/projects/git%2Bgithub.com%2Famironov73%2FPythonIrbis.svg?type=large)](https://app.fossa.io/projects/git%2Bgithub.com%2Famironov73%2FPythonIrbis?ref=badge_large)
+- `example01.py` — базовые операции
+- `example02.py` — продвинутые запросы
+- `async_socket.py` — асинхронная работа с сокетом
+- `faster_socket.py` — оптимизированное соединение
+- `irbis_ping.py` — проверка доступности сервера
+- `tktest.py` — демонстрация GUI на Tkinter
+- `wxtest.py` — демонстрация GUI на wxPython
+
+## Требования
+
+- Python 3.9 или выше
+- Сервер ИРБИС64 (для онлайн-операций)
+
+## Разработка
+
+### Установка зависимостей
+
+```bash
+pip install -e ".[dev]"
+```
+
+### Запуск тестов
+
+```bash
+# Только офлайн-тесты (не требуют сервера)
+pytest
+
+# Все тесты, включая онлайн
+pytest -m online
+
+# Тесты на всех поддерживаемых версиях Python
+tox
+```
+
+### Проверка стиля кода
+
+```bash
+tox -e lint
+```
+
+### Сборка пакета
+
+```bash
+python -m build
+```
+
+## Лицензия
+
+MIT
+
+## Авторы
+
+- Трофимцова Екатерина, Чащина Ксения, Лебедева Наталия
